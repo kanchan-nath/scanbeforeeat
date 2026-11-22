@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth-context";
 import { fetchFamilyMembers, addFamilyMember, deleteFamilyMember, FamilyMember } from "@/lib/api";
 
 export default function FamilyPage() {
-  const { user, loginDemo } = useAuth();
+  const { user } = useAuth();
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -14,10 +14,6 @@ export default function FamilyPage() {
   const [relationship, setRelationship] = useState("Child");
   const [allergensText, setAllergensText] = useState("Peanuts, Tartrazine (Yellow 5)");
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!user) loginDemo("monthly_pro");
-  }, [user, loginDemo]);
 
   useEffect(() => {
     if (user?.id) loadMembers();

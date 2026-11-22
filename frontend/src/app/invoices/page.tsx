@@ -6,13 +6,9 @@ import { useAuth } from "@/lib/auth-context";
 import { fetchInvoices, getInvoicePdfUrl, InvoiceItem } from "@/lib/api";
 
 export default function InvoicesPage() {
-  const { user, loginDemo } = useAuth();
+  const { user } = useAuth();
   const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!user) loginDemo("monthly_pro");
-  }, [user, loginDemo]);
 
   useEffect(() => {
     if (user?.id) {

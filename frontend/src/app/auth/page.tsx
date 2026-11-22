@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/lib/auth-context";
 
-export default function AuthPage() {
+function AuthContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTarget = searchParams.get("redirect") || "/dashboard";
   const { signInGoogle, signInTwitter, signInGithub, sendOtp, verifyOtp, loginDemo, user } = useAuth();
 
   // "signin" | "signup"
@@ -77,18 +79,20 @@ export default function AuthPage() {
             </p>
             <div className="flex flex-col gap-3">
               <Link
-                href="/scanner"
+                href={redirectTarget}
                 className="w-full py-3 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition-all flex items-center justify-center gap-2"
               >
-                <Icon name="qr_code_scanner" className="text-base" />
-                <span>Go to Barcode Scanner</span>
+                <Icon name="arrow_forward" className="text-base" />
+                <span>Continue to {redirectTarget === "/scanner" ? "Barcode Scanner" : "Dashboard"}</span>
               </Link>
-              <Link
-                href="/dashboard"
-                className="w-full py-3 px-4 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 text-zinc-800 transition-all flex items-center justify-center gap-2"
-              >
-                <span>View Dashboard & Quota</span>
-              </Link>
+              {redirectTarget !== "/dashboard" && (
+                <Link
+                  href="/dashboard"
+                  className="w-full py-3 px-4 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 text-zinc-800 transition-all flex items-center justify-center gap-2"
+                >
+                  <span>View Dashboard & Quota</span>
+                </Link>
+              )}
             </div>
           </div>
         </main>
@@ -164,7 +168,7 @@ export default function AuthPage() {
 
     try {
       await verifyOtp(email.trim(), fullOtp, displayName.trim() || undefined);
-      router.push("/dashboard");
+      router.push(redirectTarget);
     } catch (err: any) {
       setErrorMsg(err.message || "Invalid or expired code. Please verify and try again.");
     } finally {
@@ -221,7 +225,7 @@ export default function AuthPage() {
     setIsSubmitting(true);
     try {
       await signInGoogle();
-      router.push("/dashboard");
+      router.push(redirectTarget);
     } catch (err: any) {
       setErrorMsg(err.message || "Google sign in was interrupted.");
     } finally {
@@ -235,7 +239,7 @@ export default function AuthPage() {
     setIsSubmitting(true);
     try {
       await signInTwitter();
-      router.push("/dashboard");
+      router.push(redirectTarget);
     } catch (err: any) {
       setErrorMsg(err.message || "X (Twitter) sign in was interrupted.");
     } finally {
@@ -249,7 +253,7 @@ export default function AuthPage() {
     setIsSubmitting(true);
     try {
       await signInGithub();
-      router.push("/dashboard");
+      router.push(redirectTarget);
     } catch (err: any) {
       setErrorMsg(err.message || "GitHub sign in was interrupted.");
     } finally {
@@ -262,7 +266,7 @@ export default function AuthPage() {
     setIsSubmitting(true);
     try {
       await loginDemo(plan);
-      router.push("/dashboard");
+      router.push(redirectTarget);
     } finally {
       setIsSubmitting(false);
     }
@@ -680,5 +684,19 @@ export default function AuthPage() {
 
       <Footer />
     </>
+  );
+}
+
+export default function AuthPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+          <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+        </div>
+      }
+    >
+      <AuthContent />
+    </Suspense>
   );
 }

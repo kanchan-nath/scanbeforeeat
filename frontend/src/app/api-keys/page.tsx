@@ -6,17 +6,13 @@ import { useAuth } from "@/lib/auth-context";
 import { fetchApiKeys, createApiKey, deleteApiKey, ApiKeyItem } from "@/lib/api";
 
 export default function ApiKeysPage() {
-  const { user, loginDemo } = useAuth();
+  const { user } = useAuth();
   const [keys, setKeys] = useState<ApiKeyItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [keyName, setKeyName] = useState("");
   const [newlyCreatedKey, setNewlyCreatedKey] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
-
-  useEffect(() => {
-    if (!user) loginDemo("monthly_pro");
-  }, [user, loginDemo]);
 
   useEffect(() => {
     if (user?.id) loadKeys();
