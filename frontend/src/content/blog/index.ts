@@ -22,6 +22,193 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "maltodextrin-safe-for-celiac",
+    title: "Is Maltodextrin Safe for Celiac? Residual Gluten Trials, Mucus Barrier Toxicology, and Global Label Rules",
+    subtitle: "An investigative food toxicology synthesis separating wheat-derived gliadin risk from non-gluten intestinal mucus depletion, goblet cell stress, glycemic load, and diverging FDA versus EU allergen rules.",
+    excerpt: "Explore whether maltodextrin is safe for celiac disease across 24-week human gluten microchallenge trials, FDA and EFSA 20 ppm exemptions, goblet cell mucus barrier toxicology, and gluten-free ultra-processed food exposure.",
+    category: "Scientific Research",
+    readTime: "11 min read",
+    publishedDate: "2026-11-26",
+    author: {
+      name: "Dr. Christine McDonald, Ph.D.",
+      role: "Associate Professor of Molecular Medicine at Cleveland Clinic Lerner College of Medicine; Department of Inflammation and Immunity, Lerner Research Institute",
+    },
+    reviewBoard: "Peer-Reviewed Academic Literature Synthesis (Inserm / PubMed)",
+    coverImage: "/blog/maltodextrin-safe-for-celiac.png",
+    featured: false,
+    tags: ["Maltodextrin Safe for Celiac", "Celiac Disease", "Gluten-Free Diet", "Wheat Starch Hydrolysates", "Intestinal Mucus Barrier", "MUC2 Goblet Cells", "Food Additives", "20 ppm Gluten Threshold"],
+    tableOfContents: [
+      { id: "quick-answer-and-clinical-summary", title: "Quick Answer & Clinical Summary" },
+      { id: "chemical-structure-dextrose-equivalent-and-industrial-hydrolysis", title: "Chemical Structure, Dextrose Equivalent, and Industrial Hydrolysis" },
+      { id: "gluten-immunogenicity-wheat-derived-maltodextrin-and-celiac-microchallenges", title: "Gluten Immunogenicity, Wheat-Derived Maltodextrin, and Celiac Microchallenges" },
+      { id: "biological-cellular-and-goblet-cell-toxicology-pathways", title: "Biological, Cellular, and Goblet Cell Toxicology Pathways" },
+      { id: "microbiome-mucosal-barrier-and-resistant-vs-digestible-maltodextrin", title: "Microbiome, Mucosal Barrier, and Resistant vs Digestible Maltodextrin" },
+      { id: "human-clinical-trials-pediatric-exposure-and-gluten-free-upf-epidemiology", title: "Human Clinical Trials, Pediatric Exposure, and Gluten-Free UPF Epidemiology" },
+      { id: "global-regulatory-comparison-fda-efsa-and-codex-who-jecfa", title: "Global Regulatory Comparison: FDA, EFSA, and Codex WHO JECFA" },
+      { id: "practical-label-reading-and-consumer-guidance", title: "Practical Label-Reading and Consumer Guidance" },
+    ],
+    content: `
+## Quick Answer & Clinical Summary
+
+- **Gluten safety verdict**: Commercial maltodextrin is safe from an autoimmune celiac standpoint, even when refined from wheat starch. Hydrolysis and purification strip out storage proteins, keeping residual gluten far below the 20 parts per million (ppm) threshold ([Aliment Pharmacol Ther 2008](https://pubmed.ncbi.nlm.nih.gov/18710436/); [EFSA Journal 2007](https://www.efsa.europa.eu/en/efsajournal/pub/487)).
+- **24-week human celiac trial**: In a double-blind, placebo-controlled trial of 90 celiac patients in remission, daily wheat-based glucose syrups and maltodextrins caused zero villous atrophy, mucosal inflammation, serology shifts, or symptoms ([Aliment Pharmacol Ther 2008](https://pubmed.ncbi.nlm.nih.gov/18710436/)).
+- **Non-gluten barrier effects**: Gluten-free status does not equal biological inertness. Preclinical studies show digestible maltodextrin activates epithelial p38 MAPK, drives goblet cell ER stress or blocks **Klf4** differentiation, depletes **Mucin-2 (Muc-2)**, and thins the mucus layer ([Front Immunol 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8963984/); [Cell Mol Gastroenterol Hepatol 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6369223/)).
+- **Gluten-free additive density**: Packaged gluten-free products rely heavily on stabilizers; 68% contained select additives versus 25% of gluten-containing processed foods in a pediatric celiac cohort ([Dig Dis Sci 2023](https://pubmed.ncbi.nlm.nih.gov/36585541/)).
+- **Digestible vs resistant forms**: Standard maltodextrin triggers rapid blood glucose spikes ([J Nutr Sci Vitaminol 2008](https://pubmed.ncbi.nlm.nih.gov/19155592/)), whereas resistant maltodextrin blunts glycemic response ([Am J Clin Nutr 2009](https://pmc.ncbi.nlm.nih.gov/articles/PMC6078158/)) and yields colonic butyrate ([Biomed Res Int 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7519446/)).
+- **Label verification**: Audit gluten-free labels with the [ScanBeforeEat Free Scanner](/scanner) and check global rules in our [Banned Additives Library](/additives).
+
+---
+
+## Chemical Structure, Dextrose Equivalent, and Industrial Hydrolysis
+
+Understanding whether maltodextrin is safe for celiac disease starts with how refineries build it. Under 21 CFR 184.1444, maltodextrin (CAS 9050-36-6) is a non-sweet nutritive polymer of D-glucose units linked primarily by alpha-1,4 glycosidic bonds.
+
+### Dextrose Equivalent and Functional Grades
+
+Refiners cook starch from corn, potato, rice, tapioca, or wheat and cleave amylose and amylopectin chains using acids and alpha-amylase enzymes. Halting hydrolysis early yields mixed oligomers graded by **Dextrose Equivalent (DE)**, where starch sits near 0 and pure glucose equals 100. Commercial maltodextrins fall strictly **below DE 20**:
+
+- **Low DE (DE 4 to 7)**: Longer chains add viscosity and film-forming stability for flavor encapsulation and fat replacement ([Food Sci Nutr 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12257494/); [Food Chem X 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13728949/)).
+- **Moderate DE (DE 10 to 12)**: Balanced solubility fits seasoning packets, sweeteners, and gluten-free sauces.
+- **Higher DE (DE 18 to 19)**: Shorter chains dissolve fast in drink mixes, sports gels, and clinical formulas.
+
+### Why Gluten-Free Makers Use It
+
+Removing wheat gluten strips foods of elasticity and moisture retention. Gluten-free bakers pair maltodextrin with xanthan gum to restore crumb body, hold flavors, and cut fat calories ([J Texture Stud 2020](https://pubmed.ncbi.nlm.nih.gov/32065662/)). Detailed processing tiers appear in our [NOVA-4 UPF Breakdown](/upf-guide).
+
+---
+
+## Gluten Immunogenicity, Wheat-Derived Maltodextrin, and Celiac Microchallenges
+
+Celiac disease affects roughly 1% of people worldwide, with a 2026 meta-analysis of 394,274 participants placing global seroprevalence at 1.5% and biopsy-confirmed disease at 0.8% ([Gastroenterology 2026](https://pubmed.ncbi.nlm.nih.gov/42612883/); [The BMJ 2025](https://www.bmj.com/content/391/bmj-2024-081353)). In HLA-DQ2 or HLA-DQ8 carriers, proline- and glutamine-rich peptides from wheat gliadin, barley hordein, and rye secalin trigger T-cell-driven mucosal inflammation and villous atrophy.
+
+### How Starch Hydrolysis Purges Residual Gliadin
+
+Worries around maltodextrin safe for celiac diets surface whenever refineries start with wheat starch instead of corn or potato starch, particularly in Europe. Native wheat starch already undergoes wet centrifugation to separate starch granules from insoluble gluten proteins. Subsequent maltodextrin refining eliminates remaining trace peptide fractions through three sequential steps:
+
+1. **Liquefaction and saccharification**: High-heat enzymatic cleavage breaks starch polymers into soluble oligomers while denaturing trace proteins.
+2. **Filtration and activated carbon**: Filter presses and carbon beds adsorb hydrophobic peptide residues.
+3. **Ion-exchange demineralization**: Cation and anion exchange resins strip charged amino acids and peptide fragments.
+
+Evaluating wheat-derived hydrolysates, the [EFSA NDA Panel (2007)](https://www.efsa.europa.eu/en/efsajournal/pub/487) concluded that purification removes immunogenic protein so effectively that realistic consumption remains well below clinically reactive gluten thresholds.
+
+### The 50 mg Daily Threshold vs Real Exposure
+
+In a randomized, double-blind, placebo-controlled trial led by Carlo Catassi and Alessio Fasano, 49 adults with biopsy-proven celiac disease in remission ingested 0, 10, or 50 mg of contaminating gluten daily for 90 days against a background diet below 5 mg/day ([Am J Clin Nutr 2007](https://pubmed.ncbi.nlm.nih.gov/17209192/)). Duodenal villous height-to-crypt depth ratio shifted +9% on placebo, -1% on 10 mg, and **-20%** (95% CI -22% to -13%) on 50 mg, anchoring modern 20 ppm limits.
+
+Even at the 20 ppm (20 mg/kg) legal ceiling, reaching 50 mg/day of gluten would require eating 2.5 kilograms of pure maltodextrin powder daily. In North America, where 21 CFR 184.1444 specifies corn, potato, or rice starch, botanical gluten exposure is zero barring shared-line cross-contact.
+
+---
+
+## Biological, Cellular, and Goblet Cell Toxicology Pathways
+
+Confirming that maltodextrin lacks gliadin does not explain why many people with celiac disease still report bloating, urgency, or incomplete symptom relief despite strict gluten avoidance ([Nat Rev Gastroenterol Hepatol 2025](https://www.nature.com/articles/s41575-024-01032-w); [Gut 2026](https://gut.bmj.com/content/75/4/826)). Preclinical mucosal toxicology reveals that standard digestible maltodextrin directly stresses intestinal epithelial biology.
+
+### Goblet Cell Endoplasmic Reticulum Stress and Muc-2 Depletion
+
+A two-layer mucus blanket secreted by intestinal goblet cells keeps luminal microbes away from epithelial tight junctions. Its core structural protein, **Mucin-2 (Muc-2)**, relies on intensive folding and glycosylation inside the endoplasmic reticulum (ER).
+
+In a 2019 study in [Cellular and Molecular Gastroenterology and Hepatology](https://pmc.ncbi.nlm.nih.gov/articles/PMC6369223/), Federica Laudisi, Giovanni Monteleone, and colleagues gave healthy wild-type mice 5% maltodextrin (DE 4.0 to 7.0) in drinking water for 45 days, matching infant formula concentrations. Alone, 45-day dosing caused no overt colitis or fecal lipocalin-2 elevation. Yet upon secondary challenge with 1.75% dextran sulfate sodium (DSS) or subcutaneous indomethacin (5 mg/kg), maltodextrin-fed mice suffered worse weight loss, higher colonic IL-1beta, and deeper ileal and colonic ulceration than animals given propylene glycol or gelatin.
+
+Transcriptomics showed maltodextrin activated **p38 mitogen-activated protein kinase (p38 MAPK)** and upregulated *Ern-2*, encoding **IRE1beta**, an ER stress sensor restricted to mucus-secreting cells. Mature glycosylated Muc-2 protein dropped sharply while epithelial cleaved caspase-3 rose. Giving tauroursodeoxycholic acid (TUDCA, 250 mg/kg) restored Muc-2 and eased colitis. An editorial by Amanda Arnold and Benoit Chassaing ([Cell Mol Gastroenterol Hepatol 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6409436/)) noted that dosing beyond 45 days in wild-type mice yielded low-grade inflammation.
+
+### Direct Blockade of Klf4 Goblet Cell Differentiation
+
+Work from the Cleveland Clinic Lerner Research Institute ([Front Immunol 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8963984/)) tested **1% w/w maltodextrin** (DE 10.7) chow in colitis-prone interleukin-10 knockout (IL10KO) mice conditioned with pro-inflammatory microbiota for 11 weeks. Compared with control chow, 1% maltodextrin raised colitis incidence from 11% to **25%** (p = 0.0399), cut onset from 5 weeks to **2 weeks**, raised serum amyloid A, and drove Ki67-positive crypt hyperplasia.
+
+In microbe-free primary colonic epithelial monolayers cultured at an air-liquid interface for 72 hours, replacing half the glucose with maltodextrin cut PAS-positive goblet cells and secreted mucus area, boosted p38 phosphorylation, and downregulated **Klf4** (a terminal goblet cell differentiation factor) without changing immature markers *Math1* or *Spdef1*. Maltodextrin directly impairs epithelial mucus production.
+
+### Glycemic Spikes and Macrophage Defense Impairment
+
+Two additional systemic pathways warrant attention:
+
+- **Rapid glycemic absorption**: Brush-border alpha-glucosidases cleave alpha-1,4 bonds rapidly. In a randomized tolerance trial of 20 healthy adults consuming 75 g of maltodextrin, blood glucose and insulin spiked steeply over 30 to 120 minutes unless blunted by at least 5 g of D-psicose ([J Nutr Sci Vitaminol 2008](https://pubmed.ncbi.nlm.nih.gov/19155592/)).
+- **Suppressed macrophage bacterial killing**: Exposing human epithelial cells and human or murine macrophages to maltodextrin lowered **NADPH oxidase** expression and recruitment to phagosomes, trapping *Salmonella enterica* serovar Typhimurium inside enlarged Rab7+ late endosomal vesicles starting at a 25% maltodextrin to 75% glucose ratio ([PLoS One 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4084946/)).
+
+---
+
+## Microbiome, Mucosal Barrier, and Resistant vs Digestible Maltodextrin
+
+Whether starch hydrolysates disrupt or support gut ecology hinges on whether digestive enzymes cleave them in the upper gut or leave intact bonds for colonic fermentation.
+
+### Microbial Encroachment, AIEC Biofilms, and Celiac Barrier Vulnerability
+
+In the 2022 IL10KO mouse study ([Front Immunol 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8963984/)), fluorescent in situ hybridization revealed that 1% maltodextrin compressed the distance between gut bacteria and the colonic epithelium, lowered Shannon microbial alpha diversity, depleted *Ruminococcus* and *Ruminoclostridium* while expanding *Bacteroides*, and reduced cecal **acetic acid**. Earlier work showed maltodextrin induces **type 1 pili** to promote biofilm adhesion by Crohn's-associated adherent-invasive *Escherichia coli* (AIEC LF82), paired with higher prevalence of the maltodextrin-metabolism gene *malX* in Crohn's ileal mucosa ([PLoS One 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3520894/); [Gut Microbes 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4615306/)), and increases *Salmonella* mucosal colonization in mice ([PLoS One 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4084946/)).
+
+Barrier stability carries heightened relevance in celiac disease, where zonulin-mediated tight-junction permeability and mucosal immune activation drive pathology ([Gut 2026](https://gut.bmj.com/content/75/4/826)). A 2026 organoid study in [Nature (2026)](https://www.nature.com/articles/s41586-025-09829-8) showed human intestinal microfold (M) cells present gluten antigens via MHC class II, while commensal *Lactobacillus*, *Bifidobacterium*, and *Prevotella* strains help degrade immunogenic 33-mer alpha2-gliadin peptides ([Euroasian J Hepatogastroenterol 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12932353/)). Dietary patterns that erode mucus and microbial diversity add non-immunologic stress to healing intestinal tissue.
+
+### Digestible Maltodextrin vs Resistant Maltodextrin
+
+Food labels also feature **resistant maltodextrin** (soluble corn fiber, resistant dextrin, or Fibersol-2), whose rearranged linkages reverse the metabolic and colonic profile of standard maltodextrin:
+
+| Feature | Standard Digestible Maltodextrin | Resistant Maltodextrin (RMD) | Peer-Reviewed Evidence |
+| --- | --- | --- | --- |
+| **Glycosidic Bonds** | Alpha-1,4 and alpha-1,6 D-glucose chains | Rearranged alpha-1,2, alpha-1,3, beta-1,2, and beta-1,6 bonds | [WHO Food Additives](https://www.who.int/news-room/fact-sheets/detail/food-additives); [J Agric Food Chem 2007](https://pubmed.ncbi.nlm.nih.gov/17253707/) |
+| **Small Bowel Digestion** | Rapidly digested to glucose | 59.4% escapes small-bowel digestion in ileostomy studies | [J Agric Food Chem 2007](https://pubmed.ncbi.nlm.nih.gov/17253707/) |
+| **Glycemic Effect** | High glycemic spike | Lowers meal glycemic response by 10% to 20% at <= 10 g | [Am J Clin Nutr 2009](https://pmc.ncbi.nlm.nih.gov/articles/PMC6078158/) |
+| **Colonic Mucus & SCFA** | Preclinical Muc-2 loss, lower acetate, heightened colitis | Boosts butyrate (21 to 31 mol% SCFA) and eases DSS injury | [Biomed Res Int 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7519446/); [Front Immunol 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8963984/) |
+
+---
+
+## Human Clinical Trials, Pediatric Exposure, and Gluten-Free UPF Epidemiology
+
+Reconciling rodent mucosal alarms with clinical gastroenterology requires inspecting controlled human feeding trials and real-world gluten-free dietary patterns.
+
+### Kaukinen et al. (2008): 24-Week Wheat Hydrolysate Trial
+
+The key clinical trial testing wheat-derived maltodextrin in celiac disease was led in Finland by Katri Kaukinen and Markku Maki ([Aliment Pharmacol Ther 2008](https://pubmed.ncbi.nlm.nih.gov/18710436/)). Because wheat hydrolysates appeared in over 50% of European processed foods, investigators randomized **90 adults with celiac disease in remission** to daily wheat-based glucose syrups, wheat-based maltodextrins, or placebo for **24 weeks**.
+
+Duodenal biopsies, celiac serology, symptoms, and malabsorption labs at baseline and week 24 showed zero adverse effects compared with placebo, demonstrating that refined wheat maltodextrins do not trigger celiac enteropathy.
+
+### Gluten-Free Additive Density and the EEN Nuance
+
+Real-world food choices still shape non-gluten gut and metabolic risk:
+
+1. **Pediatric gluten-free additive study**: In a 2023 analysis of 28 children ([Dig Dis Sci 2023](https://pubmed.ncbi.nlm.nih.gov/36585541/)), gluten-free specialty products (GFP) supplied 29% of calories in celiac diets, and **68% of GFP contained at least one additive of interest** (maltodextrin, xanthan gum, polysorbate 80, carboxymethylcellulose, guar gum, carrageenan, soy lecithin, titanium dioxide, or aluminosilicates) versus **25% of gluten-containing processed foods** (p < 0.0001). Xanthan gum exposure more than doubled (5.3 vs 2.3/day, p = 0.009).
+2. **Gluten-free UPF and metabolic syndrome**: A 2026 review ([Front Nutr 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12875915/)) noted metabolic syndrome in celiac cohorts climbs from 3% to 11% at diagnosis to **14% to 29%** after one year on a gluten-free diet, linked to ultra-processed glycemic foods. Conversely, 1 year of dietitian counseling in 43 children ([Nutrients 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11314293/)) cut ultra-processed intake.
+3. **The Exclusive Enteral Nutrition (EEN) nuance**: Mouse data should not be over-interpreted as proof of universal human flares. Analyzing 61 EEN liquid formulas for Crohn's disease ([Aliment Pharmacol Ther 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC8653890/)) showed maltodextrin was a primary carbohydrate alongside modified starches (100% of formulas), yet EEN induces remission in roughly 80% of pediatric Crohn's patients. Human additive-elimination trials are still needed.
+
+---
+
+## Global Regulatory Comparison: FDA, EFSA, and Codex WHO JECFA
+
+Food regulators govern maltodextrin separately for general toxicological safety and wheat allergen disclosure.
+
+| Agency / Standard | Safety Status | Wheat-Derived Labeling Rule | Gluten-Free Limit |
+| --- | --- | --- | --- |
+| **U.S. FDA (21 CFR 184.1444 & 101.91)** | Affirmed GRAS with no limit beyond cGMP | Under FALCPA, wheat source must be declared if protein remains; gluten-free claim allowed if finished food < 20 ppm | **< 20 ppm** (< 20 mg/kg) |
+| **EFSA / European Union (Reg. 1169/2011 & 828/2014)** | Authorized starch hydrolysate ingredient | **Permanently exempt** from wheat allergen declaration under Annex II per [EFSA NDA 2007](https://www.efsa.europa.eu/en/efsajournal/pub/487) | **<= 20 ppm** (20 mg/kg) |
+| **WHO / JECFA & Codex (STAN 118-1979)** | ADI not specified for related modified dextrins (INS 1400); see [WHO / JECFA](https://www.who.int/news-room/fact-sheets/detail/food-additives) | Purified hydrolysates below cutoff comply with gluten-free dietary standards | **<= 20 ppm** (plus 4 mg PAL reference dose) |
+
+### How U.S. and European Labels Diverge
+
+Under FALCPA, U.S. packages must declare wheat if residual wheat protein remains. Because 21 CFR 184.1444 cites corn, potato, and rice, plain "maltodextrin" in the U.S. typically comes from non-wheat crops; wheat-derived batches carrying protein require "maltodextrin (wheat)" or "Contains: Wheat," yet qualify as gluten-free below 20 ppm under 21 CFR 101.91.
+
+European rules follow the [EFSA NDA Panel (2007)](https://www.efsa.europa.eu/en/efsajournal/pub/487) and Annex II of Regulation (EU) No 1169/2011, permanently exempting wheat-based glucose syrups, dextrose, and maltodextrins from bolded wheat warnings. Globally, the [World Health Organization and JECFA](https://www.who.int/news-room/fact-sheets/detail/food-additives) anchor Codex STAN 118-1979 at 20 mg/kg alongside a 4 mg gluten precautionary reference dose. Compare scoring frameworks on our [Food Additive Safety Methodology](/methodology) page.
+
+---
+
+## Practical Label-Reading and Consumer Guidance
+
+Managing maltodextrin on a celiac diet means separating rare cross-contact risks from everyday ultra-processed filler habits.
+
+### Smart Label Checks
+
+- **Verify certified gluten-free seals**: Third-party seals test finished foods below 10 to 20 ppm gluten across corn, tapioca, potato, or purified wheat sources.
+- **Separate celiac disease from wheat allergy**: EU exemptions target low gliadin risk in celiac disease; IgE wheat allergy patients should verify raw botanical source.
+- **Watch multi-additive stacks**: Gluten-free breads and dressings often pair maltodextrin with xanthan gum, carboxymethylcellulose, carrageenan, or polysorbate 80 ([Dig Dis Sci 2023](https://pubmed.ncbi.nlm.nih.gov/36585541/); [Front Immunol 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8963984/)).
+- **Tell digestible from resistant forms apart**: "Maltodextrin" signals fast-digesting glucose polymers, whereas "resistant maltodextrin," "resistant dextrin," or "soluble corn fiber" denote fermentable fibers.
+
+### Practical Swaps for Mucosal Recovery
+
+1. **Favor naturally gluten-free whole foods**: Potatoes, rice, quinoa, buckwheat, legumes, produce, fish, eggs, and plain fermented dairy avoid hydrolysis carriers and gums.
+2. **Audit stealth carriers**: Seasoning packets, spice rubs, deli glazes, sports gels, and tabletop sucralose packets rely heavily on maltodextrin.
+3. **Support butyrate and mucin renewal**: Whole-food fermentable fibers like berries, cooled starches, and certified gluten-free oats (if tolerated) nourish mucus-protective short-chain fatty acids.
+4. **Try a two-week additive reset**: If bloating persists despite negative celiac serology, swapping additive-dense snacks for whole staples clarifies non-gluten intolerance.
+
+Scan gluten-free groceries with the [ScanBeforeEat Free Scanner](/scanner), check bans in the [Banned Additives Library](/additives), or review processing tiers in our [NOVA-4 UPF Breakdown](/upf-guide).
+    `,
+  },
+  {
     slug: "what-is-bht-preservative",
     title: "What Is BHT Preservative? Chemical Mechanism, Quinone Methide Toxicology, and Global Safety Limits",
     subtitle: "An investigative food toxicology synthesis examining 2,6-di-tert-butyl-4-methylphenol (E321), its radical-scavenging chemistry in cereals and oils, CYP-mediated bioactivation into electrophilic quinone methides, human biomonitoring data, and diverging FDA versus EFSA rules.",
