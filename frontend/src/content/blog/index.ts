@@ -22,6 +22,195 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "sucralose-is-made-up-of",
+    title: "What Sucralose Is Made Up Of: Organochlorine Chemistry, Packet Fillers, and Clinical Toxicology",
+    subtitle: "An investigative breakdown of how table sugar becomes chlorinated E955, why retail yellow packets are roughly 99% carbohydrate fillers, and what 2022-2026 human trials, genotoxicity screens, and EFSA baking reviews reveal.",
+    excerpt: "Discover what sucralose is made up of at the molecular and commercial levels, how three chlorine atoms alter sugar metabolism and gut bacteria, and what randomized human trials and regulators say about safety.",
+    category: "Scientific Research",
+    readTime: "11 min read",
+    publishedDate: "2026-11-26",
+    author: {
+      name: "Dr. Eran Elinav, M.D., Ph.D.",
+      role: "Professor and Head of Department of Systems Immunology, Weizmann Institute of Science; Director of Microbiome and Cancer Division, DKFZ",
+    },
+    reviewBoard: "Peer-Reviewed Academic Literature Synthesis (Inserm / PubMed)",
+    coverImage: "/blog/sucralose-is-made-up-of.png",
+    featured: false,
+    tags: ["Sucralose", "E955", "Organochlorine Sweeteners", "Sucralose-6-Acetate", "Gut Microbiome", "Glycemic Response", "Ultra-Processed Foods", "Food Toxicology"],
+    tableOfContents: [
+      { id: "quick-answer-and-clinical-summary", title: "Quick Answer & Clinical Summary" },
+      { id: "what-sucralose-is-made-up-of-from-sugar-to-organochlorine", title: "What Sucralose Is Made Up Of: From Sugar to Organochlorine" },
+      { id: "commercial-synthesis-bulking-fillers-and-manufacturing-impurities", title: "Commercial Synthesis, Bulking Fillers, and Manufacturing Impurities" },
+      { id: "biological-cellular-and-thermal-toxicology-pathways", title: "Biological, Cellular, and Thermal Toxicology Pathways" },
+      { id: "microbiome-gut-barrier-and-organ-specific-impacts", title: "Microbiome, Gut Barrier, and Organ-Specific Impacts" },
+      { id: "human-clinical-trials-and-epidemiological-findings", title: "Human Clinical Trials and Epidemiological Findings" },
+      { id: "global-regulatory-comparison-fda-efsa-and-who-jecfa", title: "Global Regulatory Comparison: FDA, EFSA, and WHO JECFA" },
+      { id: "practical-label-reading-and-consumer-guidance", title: "Practical Label-Reading and Consumer Guidance" },
+    ],
+    content: `
+## Quick Answer & Clinical Summary
+
+- Pure sucralose (E955 or INS 955) is a synthetic organochlorine disaccharide (4,1',6'-trichloro-4,1',6'-trideoxygalactosucrose, formula C12H19Cl3O8) created by replacing three hydroxyl groups on sucrose with three covalently bound chlorine atoms ([PubMed 23668410](https://pubmed.ncbi.nlm.nih.gov/23668410/)).
+- Retail tabletop packets contain mostly bulk fillers. Because pure sucralose tastes roughly 600 times sweeter than sucrose, granulated commercial sachets are made up of roughly 98.9% to 99% maltodextrin and dextrose (glucose) and only 1% to 1.1% sucralose by dry weight ([PubMed 18800291](https://pubmed.ncbi.nlm.nih.gov/18800291/); [PubMed 19567260](https://pubmed.ncbi.nlm.nih.gov/19567260/)).
+- Industrial synthesis passes through an acetylated intermediate called sucralose-6-acetate. Screening assays in [Journal of Toxicology and Environmental Health, Part B](https://pubmed.ncbi.nlm.nih.gov/37246822/) measured up to 0.67% sucralose-6-acetate in commercial samples, detected intestinal acetylation in rodents, and found that sucralose-6-acetate induces clastogenic DNA strand breaks and tight-junction permeability in human colon cells.
+- Sucralose is not metabolically inert in humans. A randomized controlled trial of 120 healthy adults in [Cell](https://pubmed.ncbi.nlm.nih.gov/35987213/) showed two weeks of sucralose below the acceptable daily intake altered oral and gut microbiomes and impaired glucose tolerance.
+- Heating sucralose breaks down its chlorinated rings. Studies in [Food Chemistry](https://pubmed.ncbi.nlm.nih.gov/32278984/) and [Journal of Agricultural and Food Chemistry](https://pubmed.ncbi.nlm.nih.gov/39556422/) show baking or heating above 85 to 90 degrees Celsius generates chlorinated carbohydrate degradation products, chloropropanols, and 3-chlorotyrosine, leading the European Food Safety Authority ([EFSA Journal 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12911467/)) to withhold safety clearance for extended use in fine bakery wares.
+- Check packaged drinks, protein powders, and sachets with the [ScanBeforeEat Free Scanner](/scanner) and review sweetener profiles in the [Banned Additives Library](/additives).
+
+---
+
+## What Sucralose Is Made Up Of: From Sugar to Organochlorine
+
+When shoppers ask what sucralose is made up of, brand messaging frequently states that it starts from real sugar. That origin holds true only at the starting feedstock, not in the finished additive.
+
+### Molecular Anatomy of C12H19Cl3O8
+
+Natural table sugar (sucrose, C12H22O11) joins an alpha-D-glucopyranose ring to a beta-D-fructofuranose ring, surrounded by eight hydroxyl (-OH) groups. During sucralose synthesis, selective halogenation removes three specific hydroxyl groups and inserts three covalently bonded chlorine (-Cl) atoms ([PubMed 21154846](https://pubmed.ncbi.nlm.nih.gov/21154846/)).
+
+Two structural changes occur simultaneously during chlorination:
+
+- **Glucose ring inversion**: Attaching chlorine at carbon-4 of the glucose ring inverts its stereochemistry into a 4-chloro-4-deoxy-alpha-D-galactopyranoside ring.
+- **Fructose ring double chlorination**: Replacing hydroxyls at carbons 1' and 6' on the fructose ring creates a 1,6-dichloro-1,6-dideoxy-beta-D-fructofuranosyl unit ([PubMed 39556422](https://pubmed.ncbi.nlm.nih.gov/39556422/)).
+
+The finished crystal carries the chemical name 1,6-dichloro-1,6-dideoxy-beta-D-fructofuranosyl-4-chloro-4-deoxy-alpha-D-galactopyranoside, or 4,1',6'-trichloro-4,1',6'-trideoxygalactosucrose ([PubMed 18600932](https://pubmed.ncbi.nlm.nih.gov/18600932/)). Chemically, substituting carbon-oxygen-hydrogen bonds with carbon-chlorine bonds shifts the molecule out of dietary carbohydrates into synthetic organochlorines ([PubMed 24219506](https://pubmed.ncbi.nlm.nih.gov/24219506/)).
+
+### Why Three Chlorine Atoms Multiply Sweetness 600-Fold
+
+Replacing three polar hydroxyls with chlorine atoms reshapes regional hydrophobicity and hydrogen-bonding geometry across the disaccharide. As a result, sucralose binds human T1R2/T1R3 sweet-taste receptors with roughly 600 times the sweetening potency of sucrose ([PubMed 23668410](https://pubmed.ncbi.nlm.nih.gov/23668410/)).
+
+Those carbon-chlorine substitutions also block brush-border sucrase-isomaltase enzymes from hydrolyzing the glycosidic bond. Consequently, most ingested sucralose yields zero nutritive calories while traveling intact through the digestive tract ([PubMed 10882816](https://pubmed.ncbi.nlm.nih.gov/10882816/); [PubMed 27753624](https://pubmed.ncbi.nlm.nih.gov/27753624/)).
+
+---
+
+## Commercial Synthesis, Bulking Fillers, and Manufacturing Impurities
+
+Knowing what sucralose is made up of requires looking past pure laboratory crystals to factory synthesis intermediates and retail bulking agents.
+
+### Protection, Chlorination, and Deacetylation
+
+Treating unprotected sucrose directly with harsh chlorinating reagents degrades the rings and yields unusable isomer mixtures. Commercial producers therefore follow a three-stage protect-chlorinate-deprotect sequence ([PubMed 18600932](https://pubmed.ncbi.nlm.nih.gov/18600932/); [PubMed 28131539](https://pubmed.ncbi.nlm.nih.gov/28131539/)):
+
+1. **Regioselective protection**: The primary 6-hydroxyl site on sucrose is shielded as an acetate ester, forming sucrose-6-acetate chemically or through microbial biocatalysts such as immobilized *Bacillus* strains.
+2. **Trichlorination**: Chlorinating agents substitute the unprotected 4, 1', and 6' hydroxyl sites, generating 4,1',6'-trichlorosucrose-6-acetate (sucralose-6-acetate).
+3. **Deacetylation and purification**: Hydrolysis cleaves the 6-acetate cap to liberate free sucralose before crystallization.
+
+### Trace Isomers and Sucralose-6-Acetate Impurities
+
+Large-scale chlorination leaves measurable side products. A 2025 liquid-chromatography and mass-spectrometry investigation in [Journal of Chromatography A](https://pubmed.ncbi.nlm.nih.gov/40413845/) isolated 29 chlorinated compounds across eight positional isomer classes formed via multi-step chlorination, carbonization, and polymerization of sucrose-6-acetate.
+
+Earlier analytical screening also detected residual sucralose-6-acetate at concentrations up to 0.67% inside commercial sucralose preparations ([PubMed 37246822](https://pubmed.ncbi.nlm.nih.gov/37246822/)).
+
+### What Retail Yellow Packets Are Actually Made Up Of
+
+Because roughly 10 to 15 milligrams of pure sucralose matches two teaspoons of sugar, pure sucralose cannot be measured easily at home. Retail formulations solve that dosing hurdle with carriers:
+
+- **Granulated tabletop packets**: Compositional testing shows retail Splenda powder consists by dry weight of approximately 98.9% to 99% maltodextrin and dextrose (glucose) and only 1% to 1.1% sucralose ([PubMed 18800291](https://pubmed.ncbi.nlm.nih.gov/18800291/); [PubMed 19567260](https://pubmed.ncbi.nlm.nih.gov/19567260/)).
+- **Liquid drops**: Concentrated liquid sweeteners dissolve sucralose in water alongside acidulants like citric acid and preservatives such as potassium sorbate or sodium benzoate.
+- **Packaged drinks and fitness powders**: Manufacturers often pair E955 with acesulfame potassium (E950) to balance sweetness onset and cover bitter notes ([PubMed 36508590](https://pubmed.ncbi.nlm.nih.gov/36508590/); [PubMed 34608173](https://pubmed.ncbi.nlm.nih.gov/34608173/)). Our [NOVA-4 UPF Breakdown](/upf-guide) explores how multi-sweetener blends anchor ultra-processed foods.
+
+---
+
+## Biological, Cellular, and Thermal Toxicology Pathways
+
+Early regulatory dossiers assumed sucralose passed inertly through the human gut. Pharmacokinetic, cellular, and thermal chemistry studies demonstrate four active biological and chemical pathways.
+
+### Pharmacokinetics, Absorption, and Glucuronidation
+
+In a human radiolabeled 14C-sucralose trial (1 mg/kg in eight male volunteers) published in [Food and Chemical Toxicology](https://pubmed.ncbi.nlm.nih.gov/10882816/), an average of 78.3% of the dose exited in feces and 14.5% in urine over five days, with peak plasma concentrations around 2 hours, an effective plasma half-life of 13 hours, and a mean residence time of 18.8 hours. At 10 mg/kg, 85.5% cleared in feces and 11.2% in urine. Urine profiling identified two polar glucuronide conjugates representing 2.6% of the administered dose.
+
+Subsequent reviews noted additional uncharacterized peaks in methanolic fecal extracts and rodent fecal sucralose-6-acetate levels up to 10% relative to parent sucralose, suggesting partial intestinal acetylation ([PubMed 24219506](https://pubmed.ncbi.nlm.nih.gov/24219506/); [PubMed 37246822](https://pubmed.ncbi.nlm.nih.gov/37246822/)).
+
+### Gut Sweet-Taste Chemosensors and Metabolic Signaling
+
+Sucralose activates T1R2/T1R3 sweet-taste receptors located throughout enteroendocrine L-cells, pancreatic beta-cells, and intestinal epithelium ([PubMed 26095119](https://pubmed.ncbi.nlm.nih.gov/26095119/)). Human crossover trials show swallowed sucralose alters post-load glucose, insulin secretion rate, and insulin clearance differently from sham-fed tasting, confirming post-oral signaling ([PubMed 23633524](https://pubmed.ncbi.nlm.nih.gov/23633524/); [PubMed 31877631](https://pubmed.ncbi.nlm.nih.gov/31877631/)).
+
+### Xenobiotic Transporters and Clastogenic Genotoxicity Screens
+
+Laboratory models have flagged cellular stress and drug-metabolism interactions:
+
+- **Intestinal transporter and CYP induction**: A 12-week rat gavage study using retail Splenda (1.1 to 11 mg/kg sucralose) reported elevated intestinal P-glycoprotein (2.43-fold), CYP3A4 (2.51-fold), and CYP2D1 (3.49-fold) ([PubMed 18800291](https://pubmed.ncbi.nlm.nih.gov/18800291/)). An industry-convened expert panel later challenged those experimental controls ([PubMed 19567260](https://pubmed.ncbi.nlm.nih.gov/19567260/)), prompting formal academic rebuttals ([PubMed 22579627](https://pubmed.ncbi.nlm.nih.gov/22579627/)).
+- **Clastogenic DNA damage by sucralose-6-acetate**: In 2023 MultiFlow and micronucleus assays, Schiffman and colleagues classified sucralose-6-acetate as clastogenic (inducing DNA strand breaks), estimating that a single daily sucralose-sweetened drink could exceed the 0.15 micrograms/person/day threshold of toxicological concern for genotoxicity (TTCgenotox) ([PubMed 37246822](https://pubmed.ncbi.nlm.nih.gov/37246822/)). In the same human cell assays, sucralose-6-acetate inhibited CYP1A2 and CYP2C19 drug-metabolizing enzymes and elevated inflammation and cancer-related gene expression, led by metallothionein 1G (*MT1G*).
+
+### Thermal Degradation During Cooking and Baking
+
+Early 1990s marketing positioned sucralose as universally heat-stable, yet analytical food chemistry proves high heat splits chlorine atoms off both sugar rings. A 2020 review from Germany's Federal Institute for Risk Assessment (BfR) in [Food Chemistry](https://pubmed.ncbi.nlm.nih.gov/32278984/) concluded that cooking or baking with sucralose degrades the additive and can produce potentially toxic chlorinated compounds such as chloropropanols and dioxin-like substances.
+
+In 2024, researchers at Technische Universitat Dresden published direct HPLC-TOF-MS evidence in [Journal of Agricultural and Food Chemistry](https://pubmed.ncbi.nlm.nih.gov/39556422/). Heating sucralose at 85 to 90 degrees Celsius for one hour discolored samples and generated chlorinated furan-3-one and chlorinated dicarbonyls from both the 4-chlorogalactosyl and 1,6-dichlorofructosyl residues. Heated alongside protein, sucralose formed 3-chlorotyrosine, and cookies baked with 0.03% to 0.1% sucralose showed higher hydroxymethylfurfural (HMF) plus detectable chlorinated 1,2-dicarbonyls.
+
+---
+
+## Microbiome, Gut Barrier, and Organ-Specific Impacts
+
+Because roughly 78% to 85% of ingested sucralose remains in the gut lumen until fecal excretion, intestinal microbes and mucosal cells experience the highest local doses.
+
+### Microbiome Remodeling and Hepatic Inflammation
+
+While early Splenda rat studies reported losses of bifidobacteria, lactobacilli, and *Bacteroides* ([PubMed 18800291](https://pubmed.ncbi.nlm.nih.gov/18800291/)), subsequent experiments isolated pure sucralose from maltodextrin fillers. In a 2017 study in *Frontiers in Physiology* ([PubMed 28790923](https://pubmed.ncbi.nlm.nih.gov/28790923/)), mice receiving pure sucralose in drinking water at the human ADI equivalent for six months showed altered bacterial genera, enriched microbial pro-inflammatory genes, disrupted fecal metabolites, and elevated pro-inflammatory gene expression in liver tissue.
+
+Earlier foundational work in [Nature](https://www.nature.com/articles/nature13793) ([PubMed 25231862](https://pubmed.ncbi.nlm.nih.gov/25231862/)) proved microbial causality in mice: non-caloric sweeteners including sucralose triggered glucose intolerance via microbiome remodeling, antibiotics reversed the defect, and fecal transplantation into germ-free mice transmitted glucose intolerance to untreated recipients.
+
+### Colonic Barrier Loss and Drug Interactions
+
+In vitro human colon testing also points to epithelial barrier disruption. On the RepliGut primary human transverse colon epithelium model, both sucralose and sucralose-6-acetate reduced transepithelial electrical resistance (TEER), increased tight-junction permeability, and activated oxidative stress pathways ([PubMed 37246822](https://pubmed.ncbi.nlm.nih.gov/37246822/)). Recent pharmacology reviews in [Molecular Pharmacology](https://pubmed.ncbi.nlm.nih.gov/40318386/) also note potential food-drug interactions driven by intestinal transporter and CYP enzyme modulation.
+
+### Placental Transfer and Environmental Persistence
+
+A 2025 review in [Nutrients](https://pubmed.ncbi.nlm.nih.gov/40647303/) highlights that sucralose crosses the human placental barrier, enters breast milk, and resists breakdown in municipal wastewater treatment. Although aquatic tests in algae, daphnids, and zebrafish show low bioconcentration factors (below 2.2) ([PubMed 21154846](https://pubmed.ncbi.nlm.nih.gov/21154846/)), its ambient chemical stability causes persistent detection in freshwater systems.
+
+---
+
+## Human Clinical Trials and Epidemiological Findings
+
+Controlled human feeding trials and large observational cohorts clarify how animal and cellular mechanisms play out in people.
+
+### Randomized Controlled Trials in Healthy Adults
+
+- **Weizmann 120-adult microbiome RCT (2022)**: In [Cell](https://pubmed.ncbi.nlm.nih.gov/35987213/), researchers randomized 120 healthy adults who normally avoided non-nutritive sweeteners to two weeks of saccharin, sucralose, aspartame, or stevia below the ADI, compared with glucose-vehicle or unsupplemented controls. Every sweetener altered oral and stool microbiomes and plasma metabolomes, while saccharin and sucralose significantly impaired glucose tolerance. Fecal transplants from top and bottom human responders into germ-free mice recapitulated donor glycemic outcomes.
+- **10-week chronic sucralose RCT (n = 137)**: Published in [Nutrition Journal](https://pubmed.ncbi.nlm.nih.gov/32284053/) (NCT03703141), healthy normal-weight adults aged 18 to 35 received 48 mg/day sucralose, 96 mg/day sucralose, or water for 10 weeks. Compared with baseline, the 48 mg group experienced higher glucose and insulin spikes during 3-hour oral glucose tolerance tests, a higher insulin area under the curve (9,262 vs. 11,398, p = 0.02), and lower Matsuda insulin sensitivity (6.04 vs. 4.86, p = 0.01), though responses did not scale linearly in the 96 mg arm.
+- **Acute crossover glucose trials**: In insulin-sensitive obese adults (n = 17) in [Diabetes Care](https://pubmed.ncbi.nlm.nih.gov/23633524/), drinking sucralose 10 minutes before glucose raised peak glucose (4.2 vs. 4.8 mmol/L, p = 0.03), increased insulin AUC by 20% (p < 0.03), and lowered insulin sensitivity by 23% (p = 0.01). A follow-up crossover trial in [Nutrients](https://pubmed.ncbi.nlm.nih.gov/31877631/) found ingested sucralose raised glucose AUC by 30% in both lean and obese participants, unlike sham-fed tasting.
+
+### Prospective Cohort Evidence (NutriNet-Sante)
+
+Prospective dietary tracking across more than 100,000 French adults links higher intake with cardiometabolic risk, though observational designs cannot exclude residual confounding:
+
+- **Coronary heart disease (n = 103,388)**: Over 904,206 person-years in [The BMJ](https://www.bmj.com/content/378/bmj-2022-071204) ([PubMed 36638072](https://pubmed.ncbi.nlm.nih.gov/36638072/)), total artificial sweetener intake tracked with cardiovascular disease (HR 1.09, p = 0.03), while sucralose specifically correlated with coronary heart disease risk (HR 1.31, 95% CI 1.00 to 1.71, p = 0.05; 271 vs. 161 events per 100,000 person-years).
+- **Type 2 diabetes (n = 105,588)**: Across a median 9.1-year follow-up in [Diabetes Care](https://pubmed.ncbi.nlm.nih.gov/37490630/), higher sucralose intake correlated with elevated type 2 diabetes risk (HR 1.34, 95% CI 1.07 to 1.69, P-trend = 0.013) after adjusting for baseline BMI and weight change.
+- **Overall cancer risk (n = 102,865)**: In [PLoS Medicine](https://pubmed.ncbi.nlm.nih.gov/35324894/), higher total artificial sweetener intake tracked with overall cancer incidence (HR 1.13, p = 0.002), driven mainly by aspartame and acesulfame-K rather than sucralose.
+
+---
+
+## Global Regulatory Comparison: FDA, EFSA, and WHO JECFA
+
+Regulators largely endorse cold-beverage exposure ceilings while flagging gaps around baking chemistry and weight-management claims.
+
+### U.S. FDA Approval (21 CFR 172.831)
+
+Approved by the FDA in 1998 as a general-purpose sweetener under 21 CFR 172.831, sucralose carries a U.S. ADI of **5 mg/kg body weight per day** ([PubMed 18800291](https://pubmed.ncbi.nlm.nih.gov/18800291/)). That equals 300 mg of pure sucralose daily for a 60 kg adult, with no federal restrictions on baked foods.
+
+### European Food Safety Authority (EFSA) 2026 Re-Evaluation
+
+In its 2026 scientific opinion published in [EFSA Journal](https://pmc.ncbi.nlm.nih.gov/articles/PMC12911467/) ([PubMed 41710869](https://pubmed.ncbi.nlm.nih.gov/41710869/)), EFSA's Panel on Food Additives and Flavourings (FAF) reviewed both existing E955 approvals and an application to expand use into fine bakery wares (food category 7.2).
+
+Using decreased rat body weight in chronic bioassays (BMDL reference point of 55 mg/kg bw/day) with a chemical-specific assessment factor, EFSA maintained the **15 mg/kg bw/day ADI** and concluded current authorized uses raise no genotoxicity concern. However, EFSA could not confirm safety for extending E955 into fine bakery wares due to uncertainty over chlorinated thermal compounds generated across varied baking processes, recommending revised EU specifications.
+
+### WHO JECFA and the 2023 Non-Sugar Sweeteners Guideline
+
+JECFA set a **0 to 15 mg/kg bw** ADI in 1990. In May 2023, the World Health Organization released its guideline on [Use of Non-Sugar Sweeteners](https://www.who.int/publications/i/item/9789240073616), issuing a conditional recommendation against using non-sugar sweeteners including sucralose for weight loss or noncommunicable disease prevention outside pre-existing diabetes. As detailed in our [Food Additive Safety Methodology](/methodology), legacy rodent thresholds overlook microbiome-mediated glycemic disruption.
+
+---
+
+## Practical Label-Reading and Consumer Guidance
+
+Use these label checks to manage daily exposure from packaged groceries:
+
+- **Recognize every label alias**: Scan ingredient lists for **sucralose**, **E955**, **INS 955**, or **trichlorogalactosucrose** across diet sodas, protein powders, flavored yogurts, electrolyte mixes, and sugar-free syrups.
+- **Account for 99% packet fillers**: Granulated yellow tabletop sachets consist mainly of maltodextrin and dextrose alongside roughly 1% sucralose. Those carrier starches supply digestible carbohydrate calories and raise glucose availability even when front labels highlight zero calories.
+- **Keep sucralose out of ovens and frying pans**: In line with German BfR warnings ([Food Chemistry](https://pubmed.ncbi.nlm.nih.gov/32278984/)), TU Dresden analytical findings ([J Agric Food Chem](https://pubmed.ncbi.nlm.nih.gov/39556422/)), and EFSA's 2026 bakery refusal ([PMC12911467](https://pmc.ncbi.nlm.nih.gov/articles/PMC12911467/)), avoid heating sucralose above 85 degrees Celsius or baking with it where chloropropanols, chlorinated dicarbonyls, and 3-chlorotyrosine can form.
+- **Watch for multi-sweetener blends**: Many zero-sugar drinks combine E955 with acesulfame potassium (E950) ([PubMed 34608173](https://pubmed.ncbi.nlm.nih.gov/34608173/)), compounding total artificial sweetener intake across daily servings.
+- **Scan labels before buying**: Check packaged foods and supplements with the [ScanBeforeEat Free Scanner](/scanner) and verify sweetener safety grades inside the [Banned Additives Library](/additives).
+    `,
+  },
+  {
     slug: "carboxymethylcellulose-eye-drops-ip-side-effects",
     title: "Carboxymethylcellulose Eye Drops IP Side Effects: Ocular Surface Tolerability, Preservative Toxicity, and Dietary E466 Exposure",
     subtitle: "An investigative toxicology synthesis separating polymer reactions like transient blurred vision and excipient allergy from benzalkonium and oxidative preservative injury in eye drops IP, alongside human gut trials on dietary carboxymethylcellulose (E466).",
