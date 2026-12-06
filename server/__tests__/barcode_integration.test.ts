@@ -160,7 +160,7 @@ describe("Barcode Scanner & OpenFoodFacts Catalog Integration", () => {
     expect(body.quota.remainingScans).toBe(13);
   });
 
-  it("Scan 3: Uncataloged custom barcode (9991234567890) - triggers fallback AI synthesis & caches in SQLite", async () => {
+  it("Scan 3: Uncataloged custom barcode (9991234567890) - returns 404 PRODUCT_NOT_FOUND with USE_INGREDIENT_LENS and zero quota deduction", async () => {
     const barcode = "9991234567890";
 
     // Ensure it is truly not in products table prior to scan
@@ -172,53 +172,17 @@ describe("Barcode Scanner & OpenFoodFacts Catalog Integration", () => {
       body: JSON.stringify({ userId: TEST_USER_ID, barcode }),
     });
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(404);
     const body = await res.json();
-    const p = body.product;
+    expect(body.code).toBe("PRODUCT_NOT_FOUND");
+    expect(body.barcode).toBe(barcode);
+    expect(body.suggestedAction).toBe("USE_INGREDIENT_LENS");
+    expect(body.message).toMatch(/not listed/i);
 
-    // Verify ProductDetail fields
-    expect(p.barcode).toBe(barcode);
-    expect(p.name).toBeDefined();
-    expect(typeof p.name).toBe("string");
-    expect(p.name.length).toBeGreaterThan(0);
-    expect(p.brand).toBeDefined();
-    expect(typeof p.brand).toBe("string");
-
-    // healthScore: 0 - 100
-    expect(typeof p.healthScore).toBe("number");
-    expect(p.healthScore).toBeGreaterThanOrEqual(0);
-    expect(p.healthScore).toBeLessThanOrEqual(100);
-
-    // novaGroup: 1 - 4
-    expect(typeof p.novaGroup).toBe("number");
-    expect(p.novaGroup).toBeGreaterThanOrEqual(1);
-    expect(p.novaGroup).toBeLessThanOrEqual(4);
-
-    // arrays
-    expect(Array.isArray(p.additives)).toBe(true);
-    expect(Array.isArray(p.allergens)).toBe(true);
-    expect(Array.isArray(p.deductions)).toBe(true);
-    expect(Array.isArray(p.alternatives)).toBe(true);
-
-    // Verify SQLite scans table
-    const scanRow = db.prepare(
-      "SELECT * FROM scans WHERE userId = ? AND barcode = ? ORDER BY scannedAt DESC LIMIT 1"
-    ).get(TEST_USER_ID, barcode) as any;
-    expect(scanRow).toBeDefined();
-    expect(scanRow.barcode).toBe(barcode);
-    expect(scanRow.healthScore).toBe(p.healthScore);
-    expect(scanRow.novaGroup).toBe(p.novaGroup);
-
-    // Verify SQLite products table NOW has cached this uncataloged product
-    const prodRow = db.prepare("SELECT * FROM products WHERE barcode = ?").get(barcode) as any;
-    expect(prodRow).toBeDefined();
-    expect(prodRow.barcode).toBe(barcode);
-    expect(prodRow.healthScore).toBe(p.healthScore);
-    expect(prodRow.novaGroup).toBe(p.novaGroup);
-
-    // Quota check
-    expect(body.quota.scansUsed).toBe(3);
-    expect(body.quota.remainingScans).toBe(12);
+    // Must NOT cache a fake product or deduct user scan quota
+    expect(db.prepare("SELECT * FROM products WHERE barcode = ?").get(barcode)).toBeUndefined();
+    const userRow = db.prepare("SELECT scansUsed FROM users WHERE id = ?").get(TEST_USER_ID) as any;
+    expect(userRow.scansUsed).toBe(2);
   });
 
   it("Scan 4: Live OpenFoodFacts live catalog integration (3017620422003)", async () => {
@@ -261,9 +225,9 @@ describe("Barcode Scanner & OpenFoodFacts Catalog Integration", () => {
     expect(scanRow).toBeDefined();
     expect(scanRow.barcode).toBe(barcode);
 
-    // Quota check
-    expect(body.quota.scansUsed).toBe(4);
-    expect(body.quota.remainingScans).toBe(11);
+    // Quota check (Scan 3 did not deduct quota)
+    expect(body.quota.scansUsed).toBe(3);
+    expect(body.quota.remainingScans).toBe(12);
   });
 
   it("Scan 5: User-provided Maggi Barcode (8901058017687) - live API + AI toxicology model pipeline without hardcoded mocks", async () => {

@@ -246,42 +246,57 @@ export default function IngredientCamera({
     startCamera();
   };
 
-  // Optional client-side OCR preview via Tesseract.js
-  const handleRunClientOcr = async () => {
-    if (!capturedImage) return;
-
+  const extractTextWithOcr = async (imageDataUrl: string): Promise<string> => {
     setIsOcrRunning(true);
     setOcrProgress(10);
     try {
       const Tesseract = await import("tesseract.js");
       setOcrProgress(30);
 
-      const result = await Tesseract.recognize(capturedImage, "eng", {
-        logger: (m) => {
+      const recognizeFn = Tesseract.recognize || (Tesseract as any).default?.recognize;
+      if (typeof recognizeFn !== "function") {
+        return "";
+      }
+
+      const result = await recognizeFn(imageDataUrl, "eng", {
+        logger: (m: any) => {
           if (m.status === "recognizing text" && typeof m.progress === "number") {
             setOcrProgress(Math.round(30 + m.progress * 65));
           }
         },
       });
 
-      const text = result.data.text.trim();
+      const text = (result?.data?.text || "").trim();
       setExtractedText(text);
-      setShowTextEditor(true);
       setOcrProgress(100);
+      return text;
     } catch (err) {
       console.warn("Client OCR failed:", err);
-      // Even if client OCR fails, user can proceed directly with multimodal AI
-      setShowTextEditor(true);
+      return "";
     } finally {
       setIsOcrRunning(false);
     }
   };
 
-  const handleSubmitAnalysis = () => {
+  // Optional client-side OCR preview via Tesseract.js
+  const handleRunClientOcr = async () => {
+    if (!capturedImage) return;
+    await extractTextWithOcr(capturedImage);
+    setShowTextEditor(true);
+  };
+
+  const handleSubmitAnalysis = async () => {
     if (showTextEditor && extractedText.trim()) {
       onAnalyzeText(extractedText.trim());
-    } else if (capturedImage) {
-      onAnalyzeImage(capturedImage, capturedMime, extractedText);
+      return;
+    }
+
+    if (capturedImage) {
+      let ocrText = extractedText.trim();
+      if (!ocrText) {
+        ocrText = await extractTextWithOcr(capturedImage);
+      }
+      onAnalyzeImage(capturedImage, capturedMime, ocrText);
     }
   };
 
@@ -536,11 +551,11 @@ export default function IngredientCamera({
             <button
               type="button"
               onClick={handleSubmitAnalysis}
-              disabled={isScanning}
+              disabled={isScanning || isOcrRunning}
               className="px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all flex items-center gap-2 disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-base">neurology</span>
-              <span>{isScanning ? "Analyzing..." : "Analyze with AI"}</span>
+              <span>{isOcrRunning ? "Reading Label..." : isScanning ? "Analyzing..." : "Analyze with AI"}</span>
             </button>
           </div>
         </div>

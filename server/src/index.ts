@@ -23,6 +23,7 @@ import {
   analyzeFoodImageWithAI,
   getAiServiceStatus,
   analyzeIngredientsHeuristic,
+  synthesizeUncatalogedBarcodeResult,
   generateCleanAlternatives,
   inferCategory,
 } from "./services/ai.js";
@@ -394,13 +395,17 @@ app.post("/api/scan/ai-extract", async (req: Request, res: Response) => {
 
   let result: any;
   if (image) {
-    result = await analyzeFoodImageWithAI(image, imageType || "image/jpeg", nameHint);
+    result = await analyzeFoodImageWithAI(image, imageType || "image/jpeg", nameHint, text);
   } else {
     result = await analyzeIngredientsTextWithAI(text, nameHint);
   }
 
   if (result.isFoodProduct === false) {
-    return res.status(400).json({ error: result.error || "No food product detected", isFoodProduct: false });
+    return res.status(400).json({
+      error: result.error || "No food product detected",
+      code: result.errorCode || "NON_FOOD_OR_UNREADABLE",
+      isFoodProduct: false,
+    });
   }
 
   res.json(result);
@@ -433,10 +438,11 @@ app.post("/api/scan", requireAuth, async (req: Request, res: Response) => {
 
   // Case 1: Image provided (Camera label snapshot or gallery photo upload)
   if (image) {
-    productResult = await analyzeFoodImageWithAI(image, imageType || "image/jpeg", nameHint);
+    productResult = await analyzeFoodImageWithAI(image, imageType || "image/jpeg", nameHint, rawText);
     if (productResult.isFoodProduct === false) {
       return res.status(400).json({
         error: productResult.error || "No food product detected. Please reframe the ingredients label.",
+        code: productResult.errorCode || "NON_FOOD_OR_UNREADABLE",
         isFoodProduct: false,
       });
     }
@@ -448,7 +454,20 @@ app.post("/api/scan", requireAuth, async (req: Request, res: Response) => {
   else if (barcode) {
     const cleanBarcode = String(barcode).trim();
     const existing = db.prepare("SELECT * FROM products WHERE barcode = ?").get(cleanBarcode) as any;
-    if (existing) {
+    const isStalePlaceholder =
+      existing &&
+      (existing.ingredientsText === "Packaged Grocery Ingredient Matrix" ||
+        (typeof existing.ingredientsText === "string" &&
+          existing.ingredientsText.startsWith("Packaged Grocery Item ")) ||
+        (typeof existing.ingredientsText === "string" &&
+          existing.ingredientsText.startsWith("Barcode not found in Open Food Facts")) ||
+        (existing.healthScore === 100 &&
+          existing.novaGroup === 1 &&
+          /maida|maggi|masala|noodle|ins\s*\d{3}|palm/i.test(
+            `${existing.name || ""} ${existing.ingredientsText || ""}`
+          )));
+
+    if (existing && !isStalePlaceholder) {
       productResult = {
         ...existing,
         additives: JSON.parse(existing.additivesJson),
@@ -460,11 +479,20 @@ app.post("/api/scan", requireAuth, async (req: Request, res: Response) => {
       // Query Open Food Facts live catalog
       productResult = await fetchFromOpenFoodFacts(cleanBarcode);
 
-      // If uncataloged in Open Food Facts, run AI text monograph
+      // If uncataloged in Open Food Facts and no rawText provided, DO NOT fabricate a fake score or deduct quota!
       if (!productResult) {
-        const textToAnalyze = rawText || "Packaged Grocery Ingredient Matrix";
-        productResult = await analyzeIngredientsTextWithAI(textToAnalyze, nameHint || `Product ${cleanBarcode}`);
-        productResult.barcode = cleanBarcode;
+        if (rawText && String(rawText).trim().length > 0) {
+          productResult = await analyzeIngredientsTextWithAI(String(rawText), nameHint || `Product ${cleanBarcode}`);
+          productResult.barcode = cleanBarcode;
+        } else {
+          return res.status(404).json({
+            error: "PRODUCT_NOT_FOUND",
+            code: "PRODUCT_NOT_FOUND",
+            barcode: cleanBarcode,
+            message: `This product (barcode ${cleanBarcode}) is not listed in our database or Open Food Facts. Please switch to the Ingredient Lens tab and snap a photo of the ingredients list to get an accurate toxicology report.`,
+            suggestedAction: "USE_INGREDIENT_LENS",
+          });
+        }
       }
     }
   }
@@ -632,46 +660,14 @@ app.get("/api/products/:barcode", async (req: Request, res: Response) => {
     return res.json(liveProduct);
   }
 
-  // Synthetic fallback via AI analysis
-  const synthetic = synthesizeScanResult(barcode, `Packaged Grocery Item ${barcode}`);
-
-  // Persist into database so it is cached for future requests
-  try {
-    db.prepare(`
-      INSERT OR REPLACE INTO products (
-        barcode, name, brand, category, healthScore, novaGroup,
-        ingredientsText, additivesJson, allergensJson, deductionsJson, alternativesJson
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      synthetic.barcode,
-      synthetic.name,
-      synthetic.brand,
-      synthetic.category,
-      synthetic.healthScore,
-      synthetic.novaGroup,
-      synthetic.ingredientsText,
-      JSON.stringify(synthetic.additives),
-      JSON.stringify(synthetic.allergens),
-      JSON.stringify(synthetic.deductions),
-      JSON.stringify(synthetic.alternatives)
-    );
-
-    saveProductToSupabase({
-      barcode: synthetic.barcode,
-      name: synthetic.name,
-      brand: synthetic.brand,
-      category: synthetic.category,
-      healthScore: synthetic.healthScore,
-      novaGroup: synthetic.novaGroup,
-      ingredientsText: synthetic.ingredientsText,
-      additivesJson: JSON.stringify(synthetic.additives),
-      allergensJson: JSON.stringify(synthetic.allergens),
-      deductionsJson: JSON.stringify(synthetic.deductions),
-      alternativesJson: JSON.stringify(synthetic.alternatives),
-    }).catch(console.warn);
-  } catch {}
-
-  res.json(synthetic);
+  // Not found in Supabase, local DB, or Open Food Facts — do not fabricate or cache a fake score
+  return res.status(404).json({
+    error: "PRODUCT_NOT_FOUND",
+    code: "PRODUCT_NOT_FOUND",
+    barcode,
+    message: `This product (barcode ${barcode}) is not listed in our database or Open Food Facts. Please use the Ingredient Lens photo scanner to analyze its ingredients list directly.`,
+    suggestedAction: "USE_INGREDIENT_LENS",
+  });
 });
 
 // Product Duel
@@ -1563,6 +1559,16 @@ app.delete("/api/user/account/:userId", (req: Request, res: Response) => {
 // Helper: Heuristic Synthesis Fallback
 // -------------------------------------------------------------
 function synthesizeScanResult(barcode: string, text: string) {
+  const isGenericPlaceholder =
+    !text ||
+    /^Packaged Grocery Item /i.test(text) ||
+    /^Product \d+ Matrix$/i.test(text) ||
+    text === "Packaged Grocery Ingredient Matrix";
+
+  if (isGenericPlaceholder) {
+    return synthesizeUncatalogedBarcodeResult(barcode);
+  }
+
   const result = analyzeIngredientsHeuristic(text, `Product ${barcode}`);
   return {
     ...result,

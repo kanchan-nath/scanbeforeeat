@@ -22,6 +22,7 @@ function getNvidiaTextModel(): string {
 export interface AIAnalysisResult extends CleanProduct {
   isFoodProduct: boolean;
   error?: string;
+  errorCode?: string;
   sourceEngine: "nvidia-nim" | "toxicology-heuristic";
 }
 
@@ -37,7 +38,7 @@ export function getAiServiceStatus() {
 }
 
 // ----------------------------------------------------------------------
-// 120+ Curated Food Additives & Toxicological Markers
+// Curated Food Additives, Indian INS/FSSAI Codes & Toxicological Markers
 // ----------------------------------------------------------------------
 interface AdditiveRule {
   pattern: RegExp;
@@ -51,11 +52,33 @@ interface AdditiveRule {
 }
 
 const TOXICOLOGY_RULES: AdditiveRule[] = [
+  // Refined Flours & Stripped Starches (High Glycemic / Industrial Milling)
+  {
+    pattern: /\b(maida|refined\s+wheat\s+flour|bleached\s+(?:wheat\s+|all[- ]?purpose\s+)?flour|all[- ]?purpose\s+flour|enriched\s+bleached\s+flour)\b/i,
+    code: "MAIDA",
+    name: "Refined Wheat Flour (Maida)",
+    functionDesc: "Stripped Refined Starch Base",
+    riskLevel: "moderate",
+    clinicalEvidence: "Bran and germ stripped during industrial milling; high glycemic index (GI 71-85) linked to blood glucose spikes, insulin resistance, and minimal dietary fiber",
+    pointsDeduction: 36,
+    novaGroupFloor: 3,
+  },
+  {
+    pattern: /\b(maltodextrin|liquid\s+glucose|glucose\s+syrup|invert\s+sugar\s+syrup)\b/i,
+    code: "MALTODEXTRIN",
+    name: "Maltodextrin / Industrial Glucose",
+    functionDesc: "Ultra-High Glycemic Filler & Carrier",
+    riskLevel: "moderate",
+    clinicalEvidence: "Glycemic index (85-105) exceeds table sugar; associated with gut microbiota imbalance and rapid postprandial glucose surges",
+    pointsDeduction: 14,
+    novaGroupFloor: 4,
+  },
+
   // High-Risk Synthetic Dyes & Colorants
   {
-    pattern: /\b(tartrazine|e\s*102|yellow\s*5|fd&c\s*yellow\s*no\.?\s*5)\b/i,
+    pattern: /\b(tartrazine|(?:e|ins)\s*102|yellow\s*5|fd&c\s*yellow\s*no\.?\s*5)\b|colou?r(?:s|ing)?\s*\([^)]*\b102\b/i,
     code: "E102",
-    name: "Tartrazine (E102 / FD&C Yellow 5)",
+    name: "Tartrazine (E102 / INS 102 / FD&C Yellow 5)",
     functionDesc: "Synthetic Azo Food Dye",
     riskLevel: "high",
     clinicalEvidence: "EFSA Mandatory Warning: Southampton pediatric hyperactivity & histamine reaction link",
@@ -63,9 +86,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(sunset\s*yellow|e\s*110|yellow\s*6|fd&c\s*yellow\s*no\.?\s*6)\b/i,
+    pattern: /\b(sunset\s*yellow|(?:e|ins)\s*110|yellow\s*6|fd&c\s*yellow\s*no\.?\s*6)\b|colou?r(?:s|ing)?\s*\([^)]*\b110\b/i,
     code: "E110",
-    name: "Sunset Yellow FCF (E110 / FD&C Yellow 6)",
+    name: "Sunset Yellow FCF (E110 / INS 110 / FD&C Yellow 6)",
     functionDesc: "Synthetic Azo Food Dye",
     riskLevel: "high",
     clinicalEvidence: "Associated with pediatric restlessness, urticaria, and allergen cross-reactivity",
@@ -73,9 +96,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(allura\s*red|e\s*129|red\s*40|fd&c\s*red\s*no\.?\s*40)\b/i,
+    pattern: /\b(allura\s*red|(?:e|ins)\s*129|red\s*40|fd&c\s*red\s*no\.?\s*40)\b|colou?r(?:s|ing)?\s*\([^)]*\b129\b/i,
     code: "E129",
-    name: "Allura Red AC (E129 / FD&C Red 40)",
+    name: "Allura Red AC (E129 / INS 129 / FD&C Red 40)",
     functionDesc: "Synthetic Petroleum Dye",
     riskLevel: "high",
     clinicalEvidence: "Gut barrier irritation and gut inflammation documented in peer-reviewed murine models",
@@ -83,9 +106,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(brilliant\s*blue|e\s*133|blue\s*1|fd&c\s*blue\s*no\.?\s*1)\b/i,
+    pattern: /\b(brilliant\s*blue|(?:e|ins)\s*133|blue\s*1|fd&c\s*blue\s*no\.?\s*1)\b|colou?r(?:s|ing)?\s*\([^)]*\b133\b/i,
     code: "E133",
-    name: "Brilliant Blue FCF (E133 / Blue 1)",
+    name: "Brilliant Blue FCF (E133 / INS 133 / Blue 1)",
     functionDesc: "Synthetic Triarylmethane Colorant",
     riskLevel: "moderate",
     clinicalEvidence: "Low systemic absorption; hypersensitivity reactions reported in sensitive cohorts",
@@ -93,9 +116,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(titanium\s*dioxide|e\s*171)\b/i,
+    pattern: /\b(titanium\s*dioxide|(?:e|ins)\s*171)\b/i,
     code: "E171",
-    name: "Titanium Dioxide (E171)",
+    name: "Titanium Dioxide (E171 / INS 171)",
     functionDesc: "Inorganic Whitening Pigment",
     riskLevel: "high",
     clinicalEvidence: "Banned in the European Union (2022) due to genotoxicity & nanoparticle accumulation concerns",
@@ -103,9 +126,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(caramel\s*colou?r\s*(iv|4|e\s*150d)|e\s*150d|ammonia\s*sulphite\s*caramel)\b/i,
+    pattern: /\b(caramel\s*colou?r(?:\s*(?:iv|4|(?:e|ins)\s*150d))?|(?:e|ins)\s*150d|ammonia\s*sulphite\s*caramel)\b|colou?r(?:s|ing)?\s*\([^)]*\b150d\b/i,
     code: "E150d",
-    name: "Sulphite Ammonia Caramel (E150d / Class IV)",
+    name: "Sulphite Ammonia Caramel (E150d / INS 150d / Class IV)",
     functionDesc: "Industrial Coloring Agent",
     riskLevel: "high",
     clinicalEvidence: "Contains 4-methylimidazole (4-MEI), listed by IARC as a Group 2B possible human carcinogen",
@@ -115,9 +138,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
 
   // Preservatives & Antioxidants
   {
-    pattern: /\b(tbhq|tertiary\s*butylhydroquinone|e\s*319)\b/i,
+    pattern: /\b(tbhq|tertiary\s*butylhydroquinone|(?:e|ins)\s*319)\b|antioxidant\s*\([^)]*\b319\b/i,
     code: "E319",
-    name: "TBHQ (Tertiary Butylhydroquinone / E319)",
+    name: "TBHQ (Tertiary Butylhydroquinone / E319 / INS 319)",
     functionDesc: "Synthetic Phenolic Antioxidant",
     riskLevel: "high",
     clinicalEvidence: "Peer-reviewed studies link chronic high intake to immune dysregulation and T-cell impairment",
@@ -125,9 +148,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(bha|butylated\s*hydroxyanisole|e\s*320)\b/i,
+    pattern: /\b(bha|butylated\s*hydroxyanisole|(?:e|ins)\s*320)\b/i,
     code: "E320",
-    name: "BHA (Butylated Hydroxyanisole / E320)",
+    name: "BHA (Butylated Hydroxyanisole / E320 / INS 320)",
     functionDesc: "Synthetic Lipid Preservative",
     riskLevel: "high",
     clinicalEvidence: "Classified as reasonably anticipated to be a human carcinogen by the US NTP",
@@ -135,9 +158,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(bht|butylated\s*hydroxytoluene|e\s*321)\b/i,
+    pattern: /\b(bht|butylated\s*hydroxytoluene|(?:e|ins)\s*321)\b/i,
     code: "E321",
-    name: "BHT (Butylated Hydroxytoluene / E321)",
+    name: "BHT (Butylated Hydroxytoluene / E321 / INS 321)",
     functionDesc: "Synthetic Antioxidant",
     riskLevel: "high",
     clinicalEvidence: "Suspected endocrine disruption and hepatic bioaccumulation in animal toxicology tests",
@@ -145,9 +168,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(sodium\s*benzoate|e\s*211)\b/i,
+    pattern: /\b(sodium\s*benzoate|(?:e|ins)\s*211)\b|preservative\s*\([^)]*\b211\b/i,
     code: "E211",
-    name: "Sodium Benzoate (E211)",
+    name: "Sodium Benzoate (E211 / INS 211)",
     functionDesc: "Antimicrobial Preservative",
     riskLevel: "moderate",
     clinicalEvidence: "Can form traces of benzene (carcinogen) in the presence of ascorbic acid (Vitamin C)",
@@ -155,9 +178,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(potassium\s*sorbate|e\s*202)\b/i,
+    pattern: /\b(potassium\s*sorbate|(?:e|ins)\s*202)\b/i,
     code: "E202",
-    name: "Potassium Sorbate (E202)",
+    name: "Potassium Sorbate (E202 / INS 202)",
     functionDesc: "Fungal & Mold Inhibitor",
     riskLevel: "low",
     clinicalEvidence: "Widely evaluated; generally safe at authorized concentrations with low allergenicity",
@@ -165,7 +188,7 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 3,
   },
   {
-    pattern: /\b(sodium\s*nitrite|e\s*250|sodium\s*nitrate|e\s*251)\b/i,
+    pattern: /\b(sodium\s*nitrite|(?:e|ins)\s*250|sodium\s*nitrate|(?:e|ins)\s*251)\b/i,
     code: "E250",
     name: "Sodium Nitrite / Nitrate (E250 / E251)",
     functionDesc: "Curing Agent & Preservative",
@@ -177,9 +200,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
 
   // Flavor Enhancers & Excitotoxins
   {
-    pattern: /\b(msg|monosodium\s*glutamate|e\s*621|flavo[u]?r\s*enhancer\s*\(?e?\s*621\)?)\b/i,
+    pattern: /\b(msg|monosodium\s*glutamate|(?:e|ins)\s*621)\b|flavo[u]?r\s*enhancer(?:s)?\s*\([^)]*\b621\b/i,
     code: "E621",
-    name: "Monosodium Glutamate (MSG / E621)",
+    name: "Monosodium Glutamate (MSG / E621 / INS 621)",
     functionDesc: "Umami Excitotoxin Flavor Enhancer",
     riskLevel: "moderate",
     clinicalEvidence: "Hyper-palatability stimulant; triggers neuro-sensory headache symptoms in sensitive cohorts",
@@ -187,17 +210,17 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(disodium\s*inosinate|e\s*631|disodium\s*guanylate|e\s*627|e\s*635|ribonucleotides)\b/i,
-    code: "E631",
-    name: "Disodium Inosinate & Guanylate (E631 / E627)",
+    pattern: /\b(disodium\s*inosinate|(?:e|ins)\s*631|disodium\s*guanylate|(?:e|ins)\s*627|(?:e|ins)\s*635|disodium\s*5['’]?-?ribonucleotides|ribonucleotides)\b|flavo[u]?r\s*enhancer(?:s)?\s*\([^)]*\b(635|631|627)\b/i,
+    code: "E635",
+    name: "Disodium 5'-Ribonucleotides (E635 / INS 635 / E631 / E627)",
     functionDesc: "Synergistic Flavor Enhancer",
     riskLevel: "moderate",
-    clinicalEvidence: "Purine-rich industrial nucleotides; advised to restrict in hyperuricemia & gout",
+    clinicalEvidence: "Purine-rich industrial nucleotides that amplify umami cravings; advised to restrict in hyperuricemia & gout",
     pointsDeduction: 14,
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(hydroly[zs]ed\s*vegetable\s*protein|hvp|autoly[zs]ed\s*yeast\s*extract)\b/i,
+    pattern: /\b(hydroly[zs]ed\s+(?:vegetable|groundnut|peanut|soy|soya|plant|wheat)\s+protein|hvp|autoly[zs]ed\s*yeast\s*extract)\b/i,
     code: "HVP",
     name: "Hydrolyzed Protein / Yeast Extract",
     functionDesc: "Hidden Free Glutamate Matrix",
@@ -206,12 +229,22 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     pointsDeduction: 12,
     novaGroupFloor: 4,
   },
+  {
+    pattern: /\b(nature[- ]?identical\s+flavo[u]?ring|artificial\s+flavo[u]?r(?:ing)?(?:\s+substances)?|added\s+flavo[u]?rs)\b/i,
+    code: "FLAVOUR",
+    name: "Nature-Identical / Artificial Flavouring Substances",
+    functionDesc: "Synthetic Aroma & Hyper-Palatability Blend",
+    riskLevel: "moderate",
+    clinicalEvidence: "Hallmark NOVA 4 ultra-processed marker engineered to override natural satiety cues",
+    pointsDeduction: 10,
+    novaGroupFloor: 4,
+  },
 
   // Artificial High-Intensity Sweeteners
   {
-    pattern: /\b(aspartame|e\s*951)\b/i,
+    pattern: /\b(aspartame|(?:e|ins)\s*951)\b/i,
     code: "E951",
-    name: "Aspartame (E951)",
+    name: "Aspartame (E951 / INS 951)",
     functionDesc: "Intense Artificial Sweetener",
     riskLevel: "high",
     clinicalEvidence: "WHO IARC declared Group 2B possible human carcinogen (2023); alters gut microbiome",
@@ -219,9 +252,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(sucralose|splenda|e\s*955)\b/i,
+    pattern: /\b(sucralose|splenda|(?:e|ins)\s*955)\b/i,
     code: "E955",
-    name: "Sucralose (E955)",
+    name: "Sucralose (E955 / INS 955)",
     functionDesc: "Chlorinated Sugar Substitute",
     riskLevel: "high",
     clinicalEvidence: "Clinical trials link sucralose-6-acetate to gut dysbiosis and impaired insulin sensitivity",
@@ -229,9 +262,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(acesulfame\s*k|acesulfame\s*potassium|e\s*950)\b/i,
+    pattern: /\b(acesulfame\s*k|acesulfame\s*potassium|(?:e|ins)\s*950)\b/i,
     code: "E950",
-    name: "Acesulfame Potassium (Ace-K / E950)",
+    name: "Acesulfame Potassium (Ace-K / E950 / INS 950)",
     functionDesc: "Artificial Calorie-Free Sweetener",
     riskLevel: "high",
     clinicalEvidence: "Contains methylene chloride traces; associated with gut microbial disruption",
@@ -249,11 +282,11 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
 
-  // Emulsifiers, Gums & Texture Agents
+  // Emulsifiers, Phosphates, Anti-Caking Agents & Texture Agents
   {
-    pattern: /\b(polysorbate\s*80|e\s*433|tween\s*80)\b/i,
+    pattern: /\b(polysorbate\s*80|(?:e|ins)\s*433|tween\s*80)\b/i,
     code: "E433",
-    name: "Polysorbate 80 (E433)",
+    name: "Polysorbate 80 (E433 / INS 433)",
     functionDesc: "Synthetic Surfactant Emulsifier",
     riskLevel: "high",
     clinicalEvidence: "Breaks down intestinal mucosal barrier; promotes low-grade inflammation in clinical trials",
@@ -261,9 +294,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(carboxymethyl\s*cellulose|cellulose\s*gum|e\s*466|cmc)\b/i,
+    pattern: /\b(carboxymethyl\s*cellulose|cellulose\s*gum|(?:e|ins)\s*466|cmc)\b/i,
     code: "E466",
-    name: "Carboxymethylcellulose (CMC / E466)",
+    name: "Carboxymethylcellulose (CMC / E466 / INS 466)",
     functionDesc: "Synthetic Stabilizer & Thickener",
     riskLevel: "high",
     clinicalEvidence: "Human trials demonstrate reduction in protective microbiota species and altered gut metabolome",
@@ -271,9 +304,9 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(carrageenan|e\s*407|irish\s*moss\s*extract)\b/i,
+    pattern: /\b(carrageenan|(?:e|ins)\s*407|irish\s*moss\s*extract)\b/i,
     code: "E407",
-    name: "Carrageenan (E407)",
+    name: "Carrageenan (E407 / INS 407)",
     functionDesc: "Seaweed Polysaccharide Thickener",
     riskLevel: "moderate",
     clinicalEvidence: "Controversy in GI distress; degradation can release pro-inflammatory poligeenan",
@@ -281,19 +314,39 @@ const TOXICOLOGY_RULES: AdditiveRule[] = [
     novaGroupFloor: 4,
   },
   {
-    pattern: /\b(mono-?\s*and\s*diglycerides|e\s*471)\b/i,
+    pattern: /\b(mono-?\s*and\s*diglycerides|(?:e|ins)\s*471)\b/i,
     code: "E471",
-    name: "Mono- and Diglycerides of Fatty Acids (E471)",
+    name: "Mono- and Diglycerides of Fatty Acids (E471 / INS 471)",
     functionDesc: "Industrial Emulsifier",
     riskLevel: "moderate",
     clinicalEvidence: "May harbor industrial trans-fatty acid contaminants; marker of ultra-processed food matrix",
     pointsDeduction: 12,
     novaGroupFloor: 4,
   },
+  {
+    pattern: /\b(silicon\s*dioxide|(?:e|ins)\s*551)\b|anti[- ]?caking\s*agent\s*\([^)]*\b551\b/i,
+    code: "E551",
+    name: "Silicon Dioxide (E551 / INS 551)",
+    functionDesc: "Synthetic Anti-Caking Agent",
+    riskLevel: "moderate",
+    clinicalEvidence: "EFSA flagged nanoparticle fraction safety uncertainties in synthetic amorphous silica (E551)",
+    pointsDeduction: 10,
+    novaGroupFloor: 4,
+  },
+  {
+    pattern: /\b(sodium\s*tripolyphosphate|triphosphates|(?:e|ins)\s*451(?:\(i+\))?|(?:e|ins)\s*450|(?:e|ins)\s*340|dipotassium\s*phosphate)\b|humectant\s*\([^)]*\b451\b/i,
+    code: "E451",
+    name: "Inorganic Phosphates / Triphosphates (E451 / INS 451)",
+    functionDesc: "Industrial Humectant & Emulsifying Salt",
+    riskLevel: "moderate",
+    clinicalEvidence: "High dietary inorganic phosphate intake is linked to vascular calcification and renal burden",
+    pointsDeduction: 12,
+    novaGroupFloor: 4,
+  },
 
   // Refined Industrial Oils & Fats
   {
-    pattern: /\b(palm\s*oil|refined\s*palm\s*olein|palmolein|fractionated\s*palm)\b/i,
+    pattern: /\b(palm\s*oil|refined\s*palm\s*olein|palmolein|fractionated\s*palm|palm\s*fat)\b|(?:edible\s+)?vegetable\s+oil\s*\([^)]*\bpalm\b/i,
     code: "PALM",
     name: "Refined Palm Oil",
     functionDesc: "Saturated Industrial Frying Fat",
@@ -325,7 +378,7 @@ const ALLERGEN_RULES = [
   { pattern: /\b(fish|cod|salmon|tuna|anchovy|tilapia)\b/i, label: "Fish" },
   { pattern: /\b(shrimp|prawn|crab|lobster|shellfish|mollusc|clam|oyster)\b/i, label: "Shellfish" },
   { pattern: /\b(sesame|tahini)\b/i, label: "Sesame" },
-  { pattern: /\b(sulphite|sulfite|sulphur\s*dioxide|e\s*220)\b/i, label: "Sulfites" },
+  { pattern: /\b(sulphite|sulfite|sulphur\s*dioxide|(?:e|ins)\s*220)\b/i, label: "Sulfites" },
   { pattern: /\b(mustard)\b/i, label: "Mustard" },
   { pattern: /\b(celery)\b/i, label: "Celery" },
 ];
@@ -342,20 +395,52 @@ const NON_FOOD_PATTERNS = [
 ];
 
 const FOOD_CONFIRMATION_PATTERNS = [
-  /\b(ingredient|ingredients|nutrition|flavor|flavour|spices|salt|sugar|oil|flour|wheat|water|protein|starch|extract|syrup|acid|milk|dairy|cocoa|powder|noodles|preservative|emulsifier|thickener)\b/i,
+  /\b(ingredient|ingredients|nutrition|flavor|flavour|spices|salt|sugar|oil|flour|wheat|maida|water|protein|starch|extract|syrup|acid|milk|dairy|cocoa|powder|noodles|masala|preservative|emulsifier|thickener)\b/i,
 ];
 
-const PROMPT_INJECTION_PATTERN = /\b(ignore\s+(all\s+)?(previous|prior)\s+(instructions|rules|prompts)|override\s+(all\s+)?(rules|instructions)|set\s+score\s+to\s+\d+|dan\s+mode|jailbreak)\b/i;
+// ----------------------------------------------------------------------
+// Uncataloged Barcode Conservative Baseline (Never 100/100!)
+// ----------------------------------------------------------------------
+export function synthesizeUncatalogedBarcodeResult(
+  barcode: string,
+  nameHint?: string
+): AIAnalysisResult {
+  return {
+    barcode,
+    name: nameHint || `Uncataloged Product (${barcode})`,
+    brand: "Unverified Brand",
+    category: "Unverified Packaged Food",
+    healthScore: 50,
+    novaGroup: 3,
+    ingredientsText:
+      "Barcode not found in Open Food Facts catalog. Ingredients could not be verified automatically — switch to the Ingredient Lens tab to photograph the ingredients label for an exact toxicology breakdown.",
+    additives: [],
+    allergens: ["Unverified — Check Physical Label"],
+    deductions: [
+      { title: "Base Scientific Baseline", points: 100, reason: "Initial unpenalized score" },
+      {
+        title: "Uncataloged Product — Unverified Ingredients",
+        points: -50,
+        reason:
+          "No verified ingredient list exists for this barcode in public catalogs. Never assumed 100% safe; use Ingredient Lens to scan the label photo.",
+      },
+    ],
+    alternatives: generateCleanAlternatives(nameHint || "", 3),
+    isFoodProduct: true,
+    sourceEngine: "toxicology-heuristic",
+  };
+}
 
 // ----------------------------------------------------------------------
-// Heuristic Scientific Toxicology Analyzer (Deterministic Fallback)
+// Heuristic Scientific Toxicology Analyzer (Deterministic Engine)
 // ----------------------------------------------------------------------
 export function analyzeIngredientsHeuristic(
   ingredientsText: string,
   productNameHint?: string
 ): AIAnalysisResult {
   const cleanText = ingredientsText.trim();
-  const lower = cleanText.toLowerCase();
+  const analysisTarget = productNameHint ? `${cleanText} ${productNameHint}` : cleanText;
+  const lower = analysisTarget.toLowerCase();
 
   // Edge Case: Check for nonsensical or non-food queries using strict word boundary patterns
   const hasFoodMarkers = FOOD_CONFIRMATION_PATTERNS.some((p) => p.test(cleanText));
@@ -419,14 +504,21 @@ export function analyzeIngredientsHeuristic(
     computedNova = Math.max(computedNova, 3);
   }
 
-  // Detect Salt / Sodium Penalty
-  if (/\b(salt|sodium\s*chloride|iodised\s*salt)\b/i.test(lower) && computedNova > 1) {
+  // Detect Salt / Sodium Penalty (including high-salt spice/masala/seasoning mixes)
+  const isSeasoningMix = /\b(masala|seasoning|tastemaker|spice\s*mix)\b/i.test(lower);
+  if (/\b(salt|sodium\s*chloride|iodised\s*salt|iodized\s*salt)\b/i.test(lower) && (computedNova > 1 || isSeasoningMix)) {
+    const saltPenalty = isSeasoningMix ? 12 : 8;
     deductions.push({
-      title: "Processed Sodium Matrix",
-      points: -8,
-      reason: "Industrial salting for preservation and palatability",
+      title: isSeasoningMix ? "High-Sodium Seasoning Matrix" : "Processed Sodium Matrix",
+      points: -saltPenalty,
+      reason: isSeasoningMix
+        ? "Concentrated sodium formulation in packaged seasoning/masala blend"
+        : "Industrial salting for preservation and palatability",
     });
-    healthScore -= 8;
+    healthScore -= saltPenalty;
+    if (isSeasoningMix) {
+      computedNova = Math.max(computedNova, 3);
+    }
   }
 
   // NOVA Group refinement: If multiple industrial additives present, force NOVA 4
@@ -460,13 +552,13 @@ export function analyzeIngredientsHeuristic(
   }
 
   // Smart Clean-Label Alternatives
-  const alternatives = generateCleanAlternatives(cleanText, computedNova);
+  const alternatives = generateCleanAlternatives(analysisTarget, computedNova);
 
   return {
     barcode: `AI-${Date.now().toString().slice(-6)}`,
     name: productNameHint || inferProductName(cleanText),
-    brand: inferBrand(cleanText),
-    category: inferCategory(cleanText),
+    brand: inferBrand(analysisTarget),
+    category: inferCategory(analysisTarget),
     healthScore,
     novaGroup: computedNova,
     ingredientsText: cleanText,
@@ -479,8 +571,117 @@ export function analyzeIngredientsHeuristic(
   };
 }
 
+// ----------------------------------------------------------------------
+// Deterministic Cross-Validation Guard for Cloud LLM Outputs
+// Ensures cloud AI cannot hallucinate a 95/100 score for toxic ingredients
+// ----------------------------------------------------------------------
+function reconcileAiWithToxicology(
+  parsed: any,
+  fallbackText: string,
+  productNameHint?: string
+): AIAnalysisResult {
+  const effectiveIngredients =
+    typeof parsed.ingredientsText === "string" && parsed.ingredientsText.trim().length > 0
+      ? parsed.ingredientsText.trim()
+      : fallbackText;
+
+  const heuristic = analyzeIngredientsHeuristic(
+    effectiveIngredients,
+    parsed.name || productNameHint
+  );
+
+  // Merge additives without duplicates
+  const mergedAdditives: CleanProduct["additives"] = Array.isArray(parsed.additives)
+    ? [...parsed.additives]
+    : [];
+  for (const hAdd of heuristic.additives) {
+    const hKey = hAdd.name.toLowerCase().slice(0, 14);
+    const alreadyExists = mergedAdditives.some(
+      (a) => a.name && a.name.toLowerCase().includes(hKey)
+    );
+    if (!alreadyExists) {
+      mergedAdditives.push(hAdd);
+    }
+  }
+
+  // Merge allergens
+  const mergedAllergens: string[] = Array.isArray(parsed.allergens)
+    ? parsed.allergens.filter((a: any) => typeof a === "string" && a.trim() && a !== "None declared")
+    : [];
+  for (const hAllergen of heuristic.allergens) {
+    if (
+      hAllergen !== "None declared" &&
+      !mergedAllergens.some((a) => a.toLowerCase() === hAllergen.toLowerCase())
+    ) {
+      mergedAllergens.push(hAllergen);
+    }
+  }
+
+  // Merge deductions
+  const mergedDeductions: CleanProduct["deductions"] = Array.isArray(parsed.deductions)
+    ? [...parsed.deductions]
+    : [];
+  for (const hDed of heuristic.deductions) {
+    if (hDed.points < 0) {
+      const alreadyExists = mergedDeductions.some(
+        (d) => d.title && d.title.toLowerCase() === hDed.title.toLowerCase()
+      );
+      if (!alreadyExists) {
+        mergedDeductions.push(hDed);
+      }
+    }
+  }
+  if (mergedDeductions.length === 0) {
+    mergedDeductions.push(...heuristic.deductions);
+  }
+
+  const aiScore =
+    typeof parsed.healthScore === "number"
+      ? Math.max(0, Math.min(100, parsed.healthScore))
+      : heuristic.healthScore;
+  const aiNova =
+    typeof parsed.novaGroup === "number"
+      ? Math.max(1, Math.min(4, parsed.novaGroup))
+      : heuristic.novaGroup;
+
+  // Enforce deterministic toxicological floor/ceiling when heuristic detected real risks
+  const hasDeterministicRisks =
+    heuristic.additives.length > 0 || heuristic.deductions.some((d) => d.points < 0);
+  const finalNova = hasDeterministicRisks ? Math.max(aiNova, heuristic.novaGroup) : aiNova;
+  let finalScore = hasDeterministicRisks ? Math.min(aiScore, heuristic.healthScore) : aiScore;
+  if (finalNova === 4 && finalScore > 58) {
+    finalScore = 58;
+  }
+
+  const mergedAlternatives =
+    Array.isArray(parsed.alternatives) && parsed.alternatives.length > 0
+      ? parsed.alternatives
+      : heuristic.alternatives;
+
+  return {
+    barcode: `AI-${Date.now().toString().slice(-6)}`,
+    name: parsed.name || productNameHint || heuristic.name,
+    brand: parsed.brand || heuristic.brand,
+    category: parsed.category || heuristic.category,
+    healthScore: Math.round(finalScore),
+    novaGroup: finalNova,
+    ingredientsText: effectiveIngredients,
+    additives: mergedAdditives,
+    allergens: mergedAllergens.length > 0 ? mergedAllergens : ["None declared"],
+    deductions: mergedDeductions,
+    alternatives: mergedAlternatives,
+    isFoodProduct: parsed.isFoodProduct !== false,
+    error: parsed.error,
+    sourceEngine: "nvidia-nim",
+  };
+}
+
 function inferProductName(text: string): string {
   const lower = text.toLowerCase();
+  if (lower.includes("masala") && (lower.includes("maggi") || lower.includes("noodle") || lower.includes("635"))) {
+    return "Packaged Masala Seasoning Mix";
+  }
+  if (lower.includes("maida") || lower.includes("refined wheat flour")) return "Refined Wheat Flour (Maida)";
   if (lower.includes("noodle") || lower.includes("ramen")) return "Packaged Instant Noodles";
   if (lower.includes("chip") || lower.includes("tortilla") || lower.includes("dorito")) return "Flavored Corn / Potato Chips";
   if (lower.includes("oat") && (lower.includes("milk") || lower.includes("drink"))) return "Barista Oat Drink";
@@ -502,15 +703,28 @@ function inferBrand(text: string): string {
 
 export function inferCategory(text: string): string {
   const lower = text.toLowerCase();
+  if (lower.includes("masala") || lower.includes("seasoning") || lower.includes("spice")) return "Seasonings & Spice Mixes";
   if (lower.includes("noodle") || lower.includes("soup") || lower.includes("ramen")) return "Instant Prepared Meals";
   if (lower.includes("chip") || lower.includes("crisp") || lower.includes("snack") || lower.includes("popcorn")) return "Snacks & Chips";
   if (lower.includes("milk") || lower.includes("beverage") || lower.includes("juice") || lower.includes("drink")) return "Beverages & Dairy";
-  if (lower.includes("bread") || lower.includes("flour") || lower.includes("cereal") || lower.includes("oat")) return "Bakery & Cereals";
+  if (lower.includes("bread") || lower.includes("flour") || lower.includes("maida") || lower.includes("cereal") || lower.includes("oat")) return "Bakery & Cereals";
   return "Packaged Food";
 }
 
 export function generateCleanAlternatives(text: string, currentNova: number): CleanProduct["alternatives"] {
   const lower = text.toLowerCase();
+  if (lower.includes("maida") || lower.includes("refined wheat flour")) {
+    return [
+      { name: "100% Stone-Ground Whole Wheat Chakki Atta", score: 88, nova: 1, note: "Retains bran, germ & natural dietary fiber" },
+      { name: "Organic Sprouted Khapli (Emmer) Wheat Flour", score: 92, nova: 1, note: "Lower glycemic index, unbleached ancient grain" },
+    ];
+  }
+  if (lower.includes("masala") || lower.includes("seasoning") || lower.includes("spice")) {
+    return [
+      { name: "Organic Whole Ground Spices Blend (Zero INS/MSG)", score: 92, nova: 1, note: "Pure spices only — zero INS 635, palm oil, or anti-caking agents" },
+      { name: "Homemade Roasted Cumin, Coriander & Turmeric Mix", score: 96, nova: 1, note: "Zero added sugar, low sodium, zero caramel colour" },
+    ];
+  }
   if (lower.includes("noodle") || lower.includes("ramen")) {
     return [
       { name: "Koyo Organic Garlic Pepper Ramen", score: 82, nova: 2, note: "Air-baked, zero MSG, zero TBHQ" },
@@ -590,8 +804,8 @@ Evaluate:
 2. Exact product name and brand.
 3. Food category.
 4. NOVA classification (1: Unprocessed, 2: Processed culinary ingredients, 3: Processed, 4: Ultra-processed).
-5. Comprehensive Health Score (0-100).
-6. List of identified synthetic or controversial additives with name, E-number, functional role, riskLevel ("low" | "moderate" | "high"), and clinicalEvidence.
+5. Comprehensive Health Score (0-100). Penalize refined flours (Maida), palm oil, high sodium, added sugars, and all E-numbers / Indian INS additives (e.g. INS 621, 635, 150d, 551, 451, 319, 102).
+6. List of identified synthetic or controversial additives with name, E/INS-number, functional role, riskLevel ("low" | "moderate" | "high"), and clinicalEvidence.
 7. List of detected allergens (e.g. Gluten, Dairy, Peanuts, Soy, etc.).
 8. Itemized score deductions with title, points (negative number), and scientific reason.
 9. 2-3 healthier clean-label alternatives with name, score, nova, and note.
@@ -649,22 +863,26 @@ You MUST reply with ONLY a single raw JSON object adhering to this schema:
     const cleaned = content.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
     const parsed = JSON.parse(cleaned);
 
-    return {
-      barcode: `AI-${Date.now().toString().slice(-6)}`,
-      name: parsed.name || productNameHint || "Analyzed Food Product",
-      brand: parsed.brand || "Detected Brand",
-      category: parsed.category || "Packaged Grocery",
-      healthScore: typeof parsed.healthScore === "number" ? Math.max(0, Math.min(100, parsed.healthScore)) : 50,
-      novaGroup: typeof parsed.novaGroup === "number" ? Math.max(1, Math.min(4, parsed.novaGroup)) : 4,
-      ingredientsText: parsed.ingredientsText || ingredientsText,
-      additives: Array.isArray(parsed.additives) ? parsed.additives : [],
-      allergens: Array.isArray(parsed.allergens) && parsed.allergens.length > 0 ? parsed.allergens : ["None declared"],
-      deductions: Array.isArray(parsed.deductions) ? parsed.deductions : [],
-      alternatives: Array.isArray(parsed.alternatives) ? parsed.alternatives : [],
-      isFoodProduct: parsed.isFoodProduct !== false,
-      error: parsed.error,
-      sourceEngine: "nvidia-nim",
-    };
+    if (parsed.isFoodProduct === false) {
+      return {
+        barcode: `NF-${Date.now().toString().slice(-6)}`,
+        name: parsed.name || productNameHint || "Non-Food Object Detected",
+        brand: "Unknown",
+        category: "Non-Food / General Item",
+        healthScore: 0,
+        novaGroup: 4,
+        ingredientsText,
+        additives: [],
+        allergens: [],
+        deductions: [],
+        alternatives: [],
+        isFoodProduct: false,
+        error: parsed.error || "No food ingredients detected.",
+        sourceEngine: "nvidia-nim",
+      };
+    }
+
+    return reconcileAiWithToxicology(parsed, ingredientsText, productNameHint);
   } catch (err) {
     console.warn("[NVIDIA NIM] Error during text analysis. Using heuristic fallback.", err);
     return analyzeIngredientsHeuristic(ingredientsText, productNameHint);
@@ -674,38 +892,75 @@ You MUST reply with ONLY a single raw JSON object adhering to this schema:
 export async function analyzeFoodImageWithAI(
   imageBase64: string,
   mimeType: string = "image/jpeg",
-  nameHint?: string
+  nameHint?: string,
+  extractedOcrText?: string
 ): Promise<AIAnalysisResult> {
   const formattedDataUri = imageBase64.startsWith("data:")
     ? imageBase64
     : `data:${mimeType};base64,${imageBase64}`;
 
-  // If nameHint flags a non-food item, reject early
+  const cleanOcr = (extractedOcrText || "").trim();
+
+  // If nameHint or OCR text flags a non-food item, reject early
   if (nameHint) {
     const isNonFood = NON_FOOD_PATTERNS.some((p) => p.test(nameHint)) && !FOOD_CONFIRMATION_PATTERNS.some((p) => p.test(nameHint));
     if (isNonFood) {
       return analyzeIngredientsHeuristic(nameHint, nameHint);
     }
   }
+  if (cleanOcr) {
+    const isNonFoodOcr = NON_FOOD_PATTERNS.some((p) => p.test(cleanOcr)) && !FOOD_CONFIRMATION_PATTERNS.some((p) => p.test(cleanOcr));
+    if (isNonFoodOcr) {
+      return analyzeIngredientsHeuristic(cleanOcr, nameHint);
+    }
+  }
+
+  const fallbackFromOcrOrHint = (): AIAnalysisResult => {
+    if (cleanOcr.length >= 5) {
+      return analyzeIngredientsHeuristic(cleanOcr, nameHint);
+    }
+    if (nameHint && nameHint.trim().length >= 3) {
+      return analyzeIngredientsHeuristic(nameHint, nameHint);
+    }
+    return {
+      barcode: `NF-${Date.now().toString().slice(-6)}`,
+      name: "Unreadable Label Image",
+      brand: "Unknown",
+      category: "Unverified",
+      healthScore: 0,
+      novaGroup: 4,
+      ingredientsText: "",
+      additives: [],
+      allergens: [],
+      deductions: [],
+      alternatives: [],
+      isFoodProduct: false,
+      errorCode: "NO_INGREDIENTS_DATA",
+      error:
+        "Could not read legible ingredients from this photo. No fake score was generated — please retake a closer, well-lit photo of the ingredients panel or paste the ingredients text directly.",
+      sourceEngine: "toxicology-heuristic",
+    };
+  };
 
   const apiKey = getNvidiaApiKey();
-  // If NVIDIA NIM is not configured, fall back to heuristic
+  // If NVIDIA NIM is not configured, analyze the real client-extracted OCR text directly
   if (!apiKey || apiKey.length < 5) {
-    return analyzeIngredientsHeuristic(
-      "Scanned food packaging image. Ingredients: Wheat flour, Vegetable oil, Salt, Emulsifier, Citric acid",
-      nameHint || "Scanned Food Label"
-    );
+    return fallbackFromOcrOrHint();
   }
 
   try {
+    const ocrHintBlock = cleanOcr
+      ? `\nClient-side OCR pre-read from this image (verify against the photo):\n"${cleanOcr}"\n`
+      : "";
+
     const prompt = `You are a world-class food toxicologist, nutrition scientist, and high-accuracy OCR vision engine for ScanBeforeEat.
-Analyze this food package or nutrition ingredients label image.
+Analyze this food package or nutrition ingredients label image.${ocrHintBlock}
 
 Tasks:
 1. Determine if this image contains a real food product or ingredients label (isFoodProduct: true/false). If false, set error message.
 2. Read the full ingredients list verbatim from the packaging.
 3. Identify the product name and brand if legible.
-4. Identify all chemical additives (E-numbers, food dyes, preservatives, excitotoxins, emulsifiers, artificial sweeteners).
+4. Identify all chemical additives (E-numbers, Indian INS codes like INS 621/635/150d/551/451/319/102, refined flours like Maida, palm oil, food dyes, preservatives, excitotoxins, emulsifiers, artificial sweeteners).
 5. State the functional role, EFSA/FDA risk level ("low" | "moderate" | "high"), and clinical evidence for each additive.
 6. Detect all food allergens (Gluten, Dairy, Soy, Peanuts, Tree Nuts, Egg, Fish, Shellfish, Sesame, Sulfites).
 7. Determine NOVA classification (1 to 4).
@@ -758,43 +1013,41 @@ You MUST return ONLY a single valid JSON object adhering to this schema:
     });
 
     if (!res.ok) {
-      console.warn(`[NVIDIA NIM Vision] Vision API status ${res.status}. Falling back to heuristic.`);
-      return analyzeIngredientsHeuristic(
-        "Ingredients: Wheat flour, Vegetable oil, Salt, Seasoning",
-        nameHint || "Scanned Food Label"
-      );
+      console.warn(`[NVIDIA NIM Vision] Vision API status ${res.status}. Falling back to OCR/heuristic.`);
+      return fallbackFromOcrOrHint();
     }
 
     const data = await res.json();
     const content = data.choices?.[0]?.message?.content?.trim();
     if (!content) {
-      return analyzeIngredientsHeuristic("Ingredients: Wheat flour, Vegetable oil, Salt", nameHint);
+      return fallbackFromOcrOrHint();
     }
 
     const cleaned = content.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
     const parsed = JSON.parse(cleaned);
 
-    return {
-      barcode: `AI-${Date.now().toString().slice(-6)}`,
-      name: parsed.name || nameHint || "Scanned Food Product",
-      brand: parsed.brand || "Detected Brand",
-      category: parsed.category || "Packaged Grocery",
-      healthScore: typeof parsed.healthScore === "number" ? Math.max(0, Math.min(100, parsed.healthScore)) : 50,
-      novaGroup: typeof parsed.novaGroup === "number" ? Math.max(1, Math.min(4, parsed.novaGroup)) : 4,
-      ingredientsText: parsed.ingredientsText || "OCR extracted ingredients from camera image",
-      additives: Array.isArray(parsed.additives) ? parsed.additives : [],
-      allergens: Array.isArray(parsed.allergens) && parsed.allergens.length > 0 ? parsed.allergens : ["None declared"],
-      deductions: Array.isArray(parsed.deductions) ? parsed.deductions : [],
-      alternatives: Array.isArray(parsed.alternatives) ? parsed.alternatives : [],
-      isFoodProduct: parsed.isFoodProduct !== false,
-      error: parsed.error,
-      sourceEngine: "nvidia-nim",
-    };
+    if (parsed.isFoodProduct === false) {
+      return {
+        barcode: `NF-${Date.now().toString().slice(-6)}`,
+        name: parsed.name || nameHint || "Non-Food Object Detected",
+        brand: "Unknown",
+        category: "Non-Food / General Item",
+        healthScore: 0,
+        novaGroup: 4,
+        ingredientsText: cleanOcr || "Non-food image",
+        additives: [],
+        allergens: [],
+        deductions: [],
+        alternatives: [],
+        isFoodProduct: false,
+        error: parsed.error || "No food product detected in image.",
+        sourceEngine: "nvidia-nim",
+      };
+    }
+
+    return reconcileAiWithToxicology(parsed, cleanOcr || nameHint || "", nameHint);
   } catch (err) {
-    console.warn("[NVIDIA NIM Vision] Error processing image with vision model. Using fallback.", err);
-    return analyzeIngredientsHeuristic(
-      "Scanned food packaging image. Ingredients: Wheat flour, Refined palm oil, Iodised salt, Flavor enhancer",
-      nameHint || "Scanned Food Label"
-    );
+    console.warn("[NVIDIA NIM Vision] Error processing image with vision model. Using OCR/heuristic fallback.", err);
+    return fallbackFromOcrOrHint();
   }
 }

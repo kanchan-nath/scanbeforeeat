@@ -67,15 +67,33 @@ describe("AI Scanner & Toxicology Engine", () => {
     expect(result.error).toBeDefined();
   });
 
-  it("should process image input using fallback when NVIDIA key is absent", async () => {
-    // Valid 1x1 base64 png
-    const dummyBase64 =
-      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-    const result = await analyzeFoodImageWithAI(dummyBase64);
+  it("should honestly report NO_INGREDIENTS_DATA for a blank image without OCR text when NVIDIA key is absent", async () => {
+    const originalKey = process.env.NVIDIA_API_KEY;
+    delete process.env.NVIDIA_API_KEY;
+    try {
+      // Valid 1x1 base64 png with no OCR text or hint
+      const dummyBase64 =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+      const result = await analyzeFoodImageWithAI(dummyBase64);
 
-    expect(result).toBeDefined();
-    expect(result.barcode).toBeDefined();
-    expect(result.healthScore).toBeGreaterThan(0);
+      expect(result).toBeDefined();
+      expect(result.isFoodProduct).toBe(false);
+      expect(result.errorCode).toBe("NO_INGREDIENTS_DATA");
+      expect(result.error).toBeDefined();
+
+      // When OCR text IS extracted from the photo, fallback analyzes it accurately
+      const withOcr = await analyzeFoodImageWithAI(
+        dummyBase64,
+        "image/png",
+        "Instant Noodles",
+        "Refined Wheat Flour (Maida), Palm Oil, Salt, Flavour Enhancer (635)"
+      );
+      expect(withOcr.isFoodProduct).toBe(true);
+      expect(withOcr.novaGroup).toBe(4);
+      expect(withOcr.healthScore).toBeLessThan(55);
+    } finally {
+      if (originalKey !== undefined) process.env.NVIDIA_API_KEY = originalKey;
+    }
   });
 
   it("should use NVIDIA NIM API when NVIDIA_API_KEY is present", async () => {

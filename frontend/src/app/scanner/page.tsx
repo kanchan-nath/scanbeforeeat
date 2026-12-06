@@ -36,6 +36,7 @@ function ScannerMainContent() {
   const [rawText, setRawText] = useState("");
   const [isScanning, setIsScanning] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [notFoundAlert, setNotFoundAlert] = useState<{ barcode?: string; message: string } | null>(null);
   const [aiStatus, setAiStatus] = useState<AiStatusResponse | null>(null);
   const [scanResult, setScanResult] = useState<ProductDetail | null>(null);
 
@@ -88,6 +89,7 @@ function ScannerMainContent() {
     imageType?: string
   ) => {
     setErrorMessage("");
+    setNotFoundAlert(null);
     setIsScanning(true);
 
     if (!user) {
@@ -125,7 +127,14 @@ function ScannerMainContent() {
       await refreshProfile();
     } catch (err: any) {
       const msg = err.message || "Scan failed or monthly quota exceeded. Please check your connection or upgrade.";
-      setErrorMessage(msg);
+      if (err?.code === "PRODUCT_NOT_FOUND" || err?.suggestedAction === "USE_INGREDIENT_LENS") {
+        setNotFoundAlert({
+          barcode: err.barcode || targetBarcode,
+          message: msg,
+        });
+      } else {
+        setErrorMessage(msg);
+      }
       setIsScanning(false);
     }
   };
@@ -217,6 +226,66 @@ function ScannerMainContent() {
                 <span>Manual Input</span>
               </button>
             </div>
+
+            {/* Unlisted Barcode Pop-up Alert Modal */}
+            {notFoundAlert && (
+              <div
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="barcode-not-found-title"
+                className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+              >
+                <div className="bg-white border border-amber-200 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-xl">inventory_2</span>
+                    </div>
+                    <div>
+                      <h2
+                        id="barcode-not-found-title"
+                        className="text-base font-bold text-zinc-900 font-display"
+                      >
+                        Product Not Listed in Database
+                      </h2>
+                      {notFoundAlert.barcode && (
+                        <p className="text-[11px] font-mono text-zinc-500 mt-0.5">
+                          Barcode: {notFoundAlert.barcode}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-zinc-700 leading-relaxed">
+                    {notFoundAlert.message}
+                  </p>
+
+                  <p className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 font-medium">
+                    No scan credit was deducted. Snap a photo of the ingredients panel using Ingredient Lens for an accurate toxicology report.
+                  </p>
+
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setNotFoundAlert(null)}
+                      className="py-2 px-4 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Dismiss
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNotFoundAlert(null);
+                        setActiveTab("ocr");
+                      }}
+                      className="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-base">document_scanner</span>
+                      <span>Use Ingredient Lens (Photo Scan)</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Error Alert Banner */}
             {errorMessage && (

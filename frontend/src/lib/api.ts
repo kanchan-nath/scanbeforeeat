@@ -199,7 +199,14 @@ export async function performScan(params: {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || err.message || "Scan failed or monthly quota exceeded");
+    const errorObj: any = new Error(
+      err.message || err.error || "Scan failed or monthly quota exceeded"
+    );
+    errorObj.code = err.code || err.error;
+    errorObj.barcode = err.barcode;
+    errorObj.suggestedAction = err.suggestedAction;
+    errorObj.status = res.status;
+    throw errorObj;
   }
   return res.json();
 }
