@@ -12,7 +12,10 @@ vi.mock("next/navigation", () => ({
     replace: mockReplace,
   }),
   useSearchParams: () => new URLSearchParams(),
+<<<<<<< HEAD
   usePathname: () => "/auth",
+=======
+>>>>>>> feature/auth-providers-metadata
 }));
 
 // Mock Auth Context

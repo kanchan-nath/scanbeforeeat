@@ -11,17 +11,13 @@ import {
 } from "@/lib/api";
 
 export default function BannedAdditivesPage() {
-  const { user, loginDemo } = useAuth();
+  const { user } = useAuth();
   const [bannedList, setBannedList] = useState<BannedAdditive[]>([]);
   const [loading, setLoading] = useState(true);
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!user) loginDemo("monthly_pro");
-  }, [user, loginDemo]);
 
   useEffect(() => {
     if (user?.id) loadList();
