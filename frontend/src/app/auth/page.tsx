@@ -8,7 +8,6 @@ import { Footer } from "@/components/layout/Footer";
 import { Icon } from "@/components/ui/Icon";
 import { useAuth } from "@/lib/auth-context";
 
-<<<<<<< HEAD
 function AuthPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -16,12 +15,6 @@ function AuthPageContent() {
   const redirectTarget = redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
     ? redirectParam
     : "/dashboard";
-=======
-function AuthContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const redirectTarget = searchParams.get("redirect") || "/dashboard";
->>>>>>> feature/auth-providers-metadata
   const { signInGoogle, signInTwitter, signInGithub, sendOtp, verifyOtp, loginDemo, user } = useAuth();
 
   // "signin" | "signup"
@@ -99,11 +92,7 @@ function AuthContent() {
                 className="w-full py-3 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition-all flex items-center justify-center gap-2"
               >
                 <Icon name="arrow_forward" className="text-base" />
-<<<<<<< HEAD
                 <span>Continue to {redirectTarget === "/scanner" ? "Scanner" : "Dashboard"}</span>
-=======
-                <span>Continue to {redirectTarget === "/scanner" ? "Barcode Scanner" : "Dashboard"}</span>
->>>>>>> feature/auth-providers-metadata
               </Link>
               {redirectTarget !== "/dashboard" && (
                 <Link
@@ -712,7 +701,6 @@ export default function AuthPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-<<<<<<< HEAD
           <div className="flex flex-col items-center gap-3">
             <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
             <p className="text-xs font-mono text-zinc-500">Loading authentication...</p>
@@ -721,13 +709,6 @@ export default function AuthPage() {
       }
     >
       <AuthPageContent />
-=======
-          <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
-        </div>
-      }
-    >
-      <AuthContent />
->>>>>>> feature/auth-providers-metadata
     </Suspense>
   );
 }
